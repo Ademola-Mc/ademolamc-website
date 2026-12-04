@@ -52,7 +52,7 @@ Rules that keep the layers working:
 
 - None of these surfaces uses `::before` or `::after` today (checked), so both are free.
 - The rim and sheen are absolutely positioned, so each surface needs a containing block. Add
-  `position: relative` only where the surface is static. `.site-header` (sticky) and `.auth-dialog`
+  `position: relative` only where the surface is static. `.site-header` (fixed) and `.auth-dialog`
   (fixed) are already containing blocks and must keep their own positioning.
 - `.auth-dialog` scrolls (`overflow-y: auto`), and an absolute rim would scroll with its content.
   The dialog draws its rim with the gradient-border technique instead: a transparent 1px border,
@@ -60,12 +60,16 @@ Rules that keep the layers working:
   (it sits over the page and must be readable), so the technique works there.
 - Rim and sheen have `pointer-events: none`.
 - Card hover keeps the existing lift and also brightens the rim.
+- `.site-header` spans the full width at the top of the window, where a rim on all four sides
+  would draw a bright line along the window edge. It gets a 1px hairline along its bottom edge
+  instead, plus a stronger tint for the text that scrolls under it.
 
 **Buttons and pills** (`.button-primary`, `.button-secondary`, `.menu-toggle`,
 `.portrait-caption a`, `.filter-row button`, `.auth-modes button`, `.ui-button` outside the link and
-ghost variants) get the same material at a smaller scale: clear fill, gradient rim, sheen. They get
-no `backdrop-filter` of their own, because a backdrop filter inside another one cannot see the
-page. `.button-primary` keeps its green tint and green text.
+ghost variants) get the same material at a smaller scale: clear fill and sheen, with the rim made
+of inset light (a bright top edge, a softer bottom edge) and a faint border. Some buttons are
+absolutely positioned, so they cannot host a positioned pseudo-element. They get no
+`backdrop-filter` of their own, because a backdrop filter inside another one cannot see the page. `.button-primary` keeps its green tint and green text.
 
 **Background:** the overlay on the shader, `.shader-background::after`, lightens from
 `rgba(9,15,18,.68) → .35` to about `.55 → .25`, so the glass has more light to catch. Text
@@ -97,8 +101,9 @@ Behaviour of `startGlass()`:
   take over.
 - A passive `scroll` listener re-runs the same update from the last pointer position, so the glint
   stays under the cursor while the page scrolls.
-- `--mx` and `--my` are registered with `@property` (`syntax: '<percentage>'`, `inherits: false`)
-  and given a short transition, so the glint glides back to rest instead of jumping.
+- `--mx` and `--my` are registered with `@property` (`syntax: '<percentage>'`, `inherits: true`,
+  so the rim and sheen pseudo-elements see the surface's values) and given a short transition, so
+  the glint glides back to rest instead of jumping.
 
 CSS use: both the sheen and the rim add a layer
 `radial-gradient(circle at var(--mx) var(--my), …, transparent ~42–45%)` on top of their fixed
@@ -117,7 +122,8 @@ gradient. The sheen's layer is `rgba(255,255,255,.2)`; the rim's is `rgba(255,25
 - Under `.glass-refract`, the content surfaces (the glass surface list minus `.site-header` and
   `.auth-dialog`) use
   `backdrop-filter: url(#glass-refract) <the normal backdrop>`. This is independent of pointer
-  light: it runs on touch devices too, if the browser is Chromium.
+  light: it runs on Chromium touch devices too, at widths of 640px and up (phones have no blur at
+  all, see section 3), and never when reduced transparency is requested.
 - **No refraction on** `.site-header` (rippling the text that scrolls under it looks like a bug)
   or `.auth-dialog`.
 - Performance gate: see section 4. If refraction makes the frame rate drop, limit it to the large
