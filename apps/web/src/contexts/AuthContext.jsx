@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import supabase from '@/lib/supabaseClient';
+import supabase, { requireSupabase } from '@/lib/supabaseClient';
 const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(Boolean(supabase));
     useEffect(() => {
+        if (!supabase) return undefined;
         let active = true;
         let changed = false;
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -19,12 +20,12 @@ export const AuthProvider = ({ children }) => {
     const value = useMemo(() => ({
         user, loading, isAuthed: Boolean(user),
         login: async (email, password) => {
-            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            const { data, error } = await requireSupabase().auth.signInWithPassword({ email, password });
             if (error) throw error;
             return data;
         },
         signup: async (email, password, extraFields = {}) => {
-            const { data, error } = await supabase.auth.signUp({ email, password, options: {
+            const { data, error } = await requireSupabase().auth.signUp({ email, password, options: {
                 data: { full_name: extraFields.name || '' },
                 emailRedirectTo: `${window.location.origin}/auth/callback`,
             } });
@@ -32,7 +33,7 @@ export const AuthProvider = ({ children }) => {
             return data;
         },
         logout: async () => {
-            const { error } = await supabase.auth.signOut();
+            const { error } = await requireSupabase().auth.signOut();
             if (error) throw error;
         },
     }), [user, loading]);

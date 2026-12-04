@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createQueryCache} from '../apps/web/src/lib/queryCache.js';
+import {safeExternalUrl,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/content.js';
+import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
+import {readFileSync} from 'node:fs';
+import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
+test('cache deduplicates concurrent loads and isolates categories',async()=>{
+ const cache=createQueryCache();let count=0;
+ const load=async()=>{count++;return ['project'];};
+ const [a,b]=await Promise.all([cache.read('web',load),cache.read('web',load)]);
+ assert.equal(count,1);assert.deepEqual(a,b);
+ assert.deepEqual(await cache.read('graphics',async()=>['design']),['design']);
+ cache.invalidate('web');await cache.read('web',load);assert.equal(count,2);
+});
+test('a failed query can retry without poisoning other data',async()=>{
+ const cache=createQueryCache();await cache.read('good',async()=>42);
+ await assert.rejects(cache.read('bad',async()=>{throw Error('offline');}));
+ assert.equal(await cache.read('bad',async()=>7),7);
+ assert.equal(await cache.read('good',async()=>0),42);
+});
+test('external destinations reject executable and malformed URLs',()=>{
+ for(const value of ['javascript:alert(1)','data:text/html,hello','/relative',null])assert.equal(safeExternalUrl(value),null);
+ assert.equal(safeExternalUrl('https://github.com/Ademola-Mc'),'https://github.com/Ademola-Mc');
+});
+test('article structure preserves text without interpreting HTML',()=>{
+ assert.deepEqual(textBlocks('## Heading\n\nParagraph\ncontinued\n\n- One\n- Two'),[{type:'heading',text:'Heading'},{type:'paragraph',text:'Paragraph continued'},{type:'list',items:['One','Two']}]);
+ assert.equal(textBlocks('<script>alert(1)</script>')[0].text,'<script>alert(1)</script>');
+});
+test('direct callback and recovery paths are not authentication proof',()=>{
+ assert.equal(parseAuthReturn('https://example.com/auth/callback?mode=recovery').hasProof,false);
+ assert.equal(parseAuthReturn('https://example.com/auth/callback#access_token=x').hasProof,false);
+ const result=parseAuthReturn('https://example.com/auth/callback#access_token=x&refresh_token=y&type=recovery');
+ assert.equal(result.hasProof,true);assert.equal(result.recovery,true);
+ assert.equal(parseAuthReturn('https://example.com/auth/callback?error_description=Expired').error,'Expired');
+});
+test('video cards fall back to the YouTube still only for valid video IDs',()=>{
+ assert.equal(youtubeThumbnail('dQw4w9WgXcQ'),'https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg');
+ assert.equal(youtubeThumbnail('dQw4w9WgXcQ','hqdefault'),'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+ for(const value of [null,'','short','../../evil/x','dQw4w9WgXcQ?x=1'])assert.equal(youtubeThumbnail(value),null);
+});
+test('sitemap lists each page once on the live domain and escapes XML',()=>{
+ const xml=toSitemapXml(['/','/projects?category=web-design','/','/blog/a&b']);
+ assert.equal(xml.match(/<loc>/g).length,3);
+ assert.ok(xml.includes('<loc>https://ademolamc.com/projects?category=web-design</loc>'));
+ assert.ok(xml.includes('https://ademolamc.com/blog/a&amp;b'));
+});
+test('published pages send security headers and allow no inline scripts',()=>{
+ const htaccess=readFileSync(new URL('../apps/web/public/.htaccess',import.meta.url),'utf8');
+ for(const name of ['Strict-Transport-Security','X-Content-Type-Options','Referrer-Policy','Content-Security-Policy','X-Frame-Options'])assert.match(htaccess,new RegExp('Header always set '+name+' "'));
+ const csp=htaccess.match(/Content-Security-Policy "([^"]+)"/)[1];
+ assert.match(csp,/script-src 'self';/);assert.match(csp,/object-src 'none'/);assert.match(csp,/frame-ancestors 'self'/);
+ assert.doesNotMatch(htaccess,/Header set X-Powered-By/);
+});

@@ -1,6 +1,12 @@
+# Ademola McOyett
+
+> Portfolio of Ademola McOyett, a Florida-based cybersecurity professional with a background in audio engineering, web design and creative production.
+
 ## Pages
-- [- Ademola McOyett Blog](/blog/:id): No description available
-- [Ademola McOyett - Technology Professional | Audio Engineer | Cybersecurity Analyst](/): Bridging the worlds of audio engineering and cybersecurity. Experienced in technical innovation, project management, network security, and threat analysis.
-- [Blog - Ademola McOyett](/blog): Weekly insights on cybersecurity, technology, and career development from Ademola McOyett.
-- [Email Confirmed - Ademola McOyett](/email-confirmed): Your email has been successfully confirmed.
-- [Projects - Ademola McOyett](/projects): Explore a collection of projects by Ademola McOyett, spanning cybersecurity, web design, graphic design, and YouTube content.
+- [Home](https://ademolamc.com/): Introduction, selected work, background, education, skills and contact details.
+- [Work](https://ademolamc.com/projects): Projects by discipline: cybersecurity labs and credentials, web design, graphic design, video and applications. Each project has its own page at /projects/{category}/{id}.
+- [Insights](https://ademolamc.com/blog): Articles on cybersecurity, technology and a creative approach to both. Each article has its own page at /blog/{id}.
+
+## Contact
+- Email: dev@ademolamc.com
+- GitHub: https://github.com/Ademola-Mc

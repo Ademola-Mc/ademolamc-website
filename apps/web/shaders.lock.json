@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "shaders": {
+    "4754735": {
+      "title": "Binary Rays 2",
+      "component": "BinaryRays2",
+      "file": "src/components/shaders/BinaryRays2.tsx",
+      "framework": "react",
+      "hash": "sha256:6c9366e3f6d0dd11a3d74acecdf42b17eadd4d0d0f3cded90eacad39e02d98fa",
+      "updatedAt": "2026-12-04T21:34:57.676625+00:00",
+      "installedAt": "2026-12-04T21:37:30.059Z"
+    }
+  }
+}

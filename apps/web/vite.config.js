@@ -6,11 +6,12 @@ import editModeDevPlugin from './plugins/visual-editor/vite-plugin-edit-mode.js'
 import { ALLOWED_PARENT_ORIGINS } from './plugins/visual-editor/utils/parent-frame.js';
 import iframeRouteRestorationPlugin from './plugins/vite-plugin-iframe-route-restoration.js';
 import sitePagesPlugin from './plugins/vite-plugin-site-pages.js';
-import pocketbaseAuthPlugin from './plugins/vite-plugin-pocketbase-auth.js';
 import sessionJournalPlugin from './plugins/session-journal/vite-plugin-session-journal.js';
 import ecommerceTrackingPlugin from './plugins/ecommerce-tracking/vite-plugin-ecommerce-tracking.js';
 
-import { existsSync } from 'node:fs';
+import sitemapPlugin from './plugins/vite-plugin-sitemap.js';
+
+import { existsSync, readFileSync } from 'node:fs';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -368,8 +369,11 @@ if (window.navigation && window.self !== window.top) {
 
 const addTransformIndexHtml = {
 	name: 'add-transform-index-html',
-	transformIndexHtml(html) {
-		const tags = [
+	transformIndexHtml(html, ctx) {
+		// These helpers report to the Horizons editor, which runs the dev server. Leaving them out of
+		// the build keeps the published page free of inline scripts, so the Content-Security-Policy in
+		// public/.htaccess can forbid inline scripts entirely.
+		const tags = ctx.server ? [
 			{
 				tag: 'script',
 				attrs: { type: 'module' },
@@ -400,7 +404,7 @@ const addTransformIndexHtml = {
 				children: configNavigationHandler,
 				injectTo: 'head',
 			},
-		];
+		] : [];
 
 		if (!isDev && process.env.TEMPLATE_BANNER_SCRIPT_URL && process.env.TEMPLATE_REDIRECT_URL) {
 			tags.push(
@@ -444,7 +448,25 @@ const domainCheckoutDevPlugin = {
 	},
 };
 
-console.warn = () => { };
+// `npm run preview` sends the security headers the published site gets from public/.htaccess,
+// so they can be tested locally. Plain-HTTP preview drops the HTTPS-only parts.
+function readHtaccessHeaders() {
+	const file = path.join(import.meta.dirname, 'public', '.htaccess');
+
+	if (!existsSync(file)) {
+		return {};
+	}
+
+	const headers = {};
+
+	for (const [, name, value] of readFileSync(file, 'utf8').matchAll(/^\s*Header always set (\S+) "([^"]*)"/gm)) {
+		if (name !== 'Strict-Transport-Security') {
+			headers[name] = value.replace(/;\s*upgrade-insecure-requests/, '');
+		}
+	}
+
+	return headers;
+}
 
 const logger = createLogger()
 const loggerError = logger.error
@@ -460,12 +482,16 @@ logger.error = (msg, options) => {
 export default defineConfig({
 	customLogger: logger,
 	plugins: [
-		...(isDev ? [inlineEditPlugin(), editModeDevPlugin(), iframeRouteRestorationPlugin(), sitePagesPlugin(), pocketbaseAuthPlugin(), sessionJournalPlugin()] : []),
+		...(isDev ? [inlineEditPlugin(), editModeDevPlugin(), iframeRouteRestorationPlugin(), sitePagesPlugin(), sessionJournalPlugin()] : []),
 		react(),
 		addTransformIndexHtml,
 		domainCheckoutDevPlugin,
 		ecommerceTrackingPlugin(),
+		sitemapPlugin(),
 	],
+	preview: {
+		headers: readHtaccessHeaders(),
+	},
 	server: {
 		port: 3000,
 		cors: { origin: AllowedEditorOrigins },
@@ -479,15 +505,15 @@ export default defineConfig({
 		fs: {
 			strict: true,
 			allow: [
-				path.resolve(__dirname),
-				path.join(path.resolve(__dirname, '../..'), 'node_modules'),
+				path.resolve(import.meta.dirname),
+				path.join(path.resolve(import.meta.dirname, '../..'), 'node_modules'),
 			],
 		},
 	},
 	resolve: {
 		extensions: ['.jsx', '.js', '.json'],
 		alias: {
-			'@': path.resolve(__dirname, './src'),
+			'@': path.resolve(import.meta.dirname, './src'),
 		},
 	},
 	build: {

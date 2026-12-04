@@ -1,9 +1,5 @@
 import React from 'react';
-const Footer = () => {
-  return <footer className="py-8 border-t border-white/10">
-      <div className="container mx-auto px-6 text-center">
-        <p className="text-gray-400">© 2025 Ademola McOyett. All rights reserved. </p>
-      </div>
-    </footer>;
-};
-export default Footer;
+import { Link } from 'react-router-dom';
+export default function Footer() {
+  return <footer className="site-footer"><div className="site-container footer-row"><p>© {new Date().getFullYear()} Ademola McOyett</p><div><Link to="/projects">Work</Link><a href="https://github.com/Ademola-Mc" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="mailto:dev@ademolamc.com">Email</a></div></div></footer>;
+}

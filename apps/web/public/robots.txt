@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /email-confirmed
+Sitemap: https://ademolamc.com/sitemap.xml
