@@ -6,6 +6,14 @@ export function safeExternalUrl(value) {
     return null;
   }
 }
+// A page's search and link-preview description: the text's first paragraph, cut at a word with an
+// ellipsis if it is still longer than the limit, so a longer write-up never stops mid-word.
+export function summary(text = '', limit = 170) {
+  const first = String(text).trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ');
+  if (first.length <= limit) return first;
+  const cut = first.slice(0, limit - 1);
+  return cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length).replace(/[\s,;:–—-]+$/, '') + '…';
+}
 export const isYouTubeId = id => /^[a-zA-Z0-9_-]{11}$/.test(id || '');
 // YouTube serves a still for every video. "mqdefault" is 16:9 with no black bars (for cards);
 // "hqdefault" is larger but letterboxed, which a 16:9 frame crops away (for the player).

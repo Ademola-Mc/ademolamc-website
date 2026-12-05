@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createQueryCache} from '../apps/web/src/lib/queryCache.js';
-import {safeExternalUrl,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/content.js';
+import {safeExternalUrl,summary,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/content.js';
 import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
@@ -325,4 +325,11 @@ test('one self-hosted font, the same on every device',()=>{
  assert.deepEqual(families.map(([s])=>s),['body'],'only body sets a family; articles and overviews use it too');
  assert.match(families[0][1],/^'Ubuntu Sans',/);
  assert.match(readFileSync(new URL('../index.html',SRC),'utf8'),/<link rel="preload" href="\/src\/assets\/fonts\/ubuntu-sans-latin-wght-normal\.woff2" as="font" type="font\/woff2" crossorigin>/,'preload the Latin file so the swap happens early');
+});
+test('a page description is the first paragraph, never cut mid-word',()=>{
+  assert.equal(summary('A website for a care provider.\n\nThe home page opens on a video.'),'A website for a care provider.');
+  assert.equal(summary('  One   line\nwrapped.  '),'One line wrapped.');
+  assert.equal(summary(''),'');
+  const long=summary('word '.repeat(60));
+  assert.ok(long.length<=170&&long.endsWith('word…'),long);
 });
