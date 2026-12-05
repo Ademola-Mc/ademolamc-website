@@ -5,7 +5,7 @@ import {safeExternalUrl,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/c
 import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
 import {readFileSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
-import {glintPosition} from '../apps/web/src/lib/glass.js';
+import {glintPosition,startGlass} from '../apps/web/src/lib/glass.js';
 test('cache deduplicates concurrent loads and isolates categories',async()=>{
  const cache=createQueryCache();let count=0;
  const load=async()=>{count++;return ['project'];};
@@ -59,4 +59,53 @@ test('the glint position is a clamped percentage of the surface',()=>{
  assert.deepEqual(glintPosition(rect,0,500),{mx:0,my:100});
  assert.deepEqual(glintPosition(rect,133.4,50),{mx:16.7,my:0});
  assert.deepEqual(glintPosition({left:0,top:0,width:0,height:0},10,10),{mx:0,my:0});
+});
+function fakeWindow({fine=true,reduced=false,chromium=true}={}){
+ const listeners=new Map(),frames=[],classes=new Set();
+ const target=name=>({
+  addEventListener:(type,fn)=>listeners.set(name+':'+type,[...(listeners.get(name+':'+type)||[]),fn]),
+  removeEventListener:(type,fn)=>listeners.set(name+':'+type,(listeners.get(name+':'+type)||[]).filter(f=>f!==fn)),
+ });
+ const card={props:{},style:{setProperty(k,v){card.props[k]=v;},removeProperty(k){delete card.props[k];}},getBoundingClientRect:()=>({left:0,top:0,width:200,height:100})};
+ const hit={surface:card,closest(){return this.surface;}};
+ const documentElement={...target('root'),classList:{add:name=>classes.add(name)}};
+ const win={...target('win'),navigator:chromium?{userAgentData:{}}:{},
+  matchMedia:query=>({matches:query.includes('reduced-motion')?reduced:fine}),
+  requestAnimationFrame:fn=>frames.push(fn),cancelAnimationFrame(){},
+  document:{...target('doc'),documentElement,elementFromPoint:()=>hit}};
+ const fire=(key,event={})=>(listeners.get(key)||[]).forEach(fn=>fn(event));
+ const flush=()=>frames.splice(0).forEach(fn=>fn());
+ return {win,card,hit,classes,listeners,fire,flush};
+}
+test('glass refraction is switched on only where Chromium can render it',()=>{
+ const chromium=fakeWindow();startGlass(chromium.win);assert.ok(chromium.classes.has('glass-refract'));
+ const other=fakeWindow({chromium:false});startGlass(other.win);assert.ok(!other.classes.has('glass-refract'));
+});
+test('the glint follows a mouse over a glass surface and rests when it leaves',()=>{
+ const page=fakeWindow();startGlass(page.win);
+ page.fire('doc:pointermove',{clientX:50,clientY:25});page.flush();
+ assert.deepEqual(page.card.props,{'--mx':'25%','--my':'25%'});
+ page.hit.surface=null;page.fire('doc:pointermove',{clientX:500,clientY:500});page.flush();
+ assert.deepEqual(page.card.props,{});
+});
+test('scrolling keeps the glint under a still pointer',()=>{
+ const page=fakeWindow();startGlass(page.win);
+ page.fire('doc:pointermove',{clientX:100,clientY:50});page.flush();
+ page.card.getBoundingClientRect=()=>({left:0,top:-50,width:200,height:100});
+ page.fire('win:scroll');page.flush();
+ assert.deepEqual(page.card.props,{'--mx':'50%','--my':'100%'});
+});
+test('touch screens and reduced motion keep the fixed light',()=>{
+ for(const options of [{fine:false},{reduced:true}]){
+  const page=fakeWindow(options);const stop=startGlass(page.win);
+  assert.equal((page.listeners.get('doc:pointermove')||[]).length,0);
+  assert.ok(page.classes.has('glass-refract'));stop();
+ }
+});
+test('stopping the glass light removes its listeners and resets the surface',()=>{
+ const page=fakeWindow();const stop=startGlass(page.win);
+ page.fire('doc:pointermove',{clientX:50,clientY:25});page.flush();
+ stop();
+ for(const key of ['doc:pointermove','root:pointerleave','win:scroll'])assert.equal(page.listeners.get(key).length,0);
+ assert.deepEqual(page.card.props,{});
 });

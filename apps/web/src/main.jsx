@@ -4,8 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import App from '@/App';
 import '@/index.css';
 import '@/glass.css';
+import { startGlass } from '@/lib/glass';
 import { AuthModalProvider } from '@/contexts/AuthModalContext';
 
+startGlass();
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
