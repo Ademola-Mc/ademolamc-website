@@ -8,7 +8,7 @@ import Contact from '@/components/sections/Contact';
 import Education from '@/components/sections/Education';
 const HomePage = () => {
   return <>
-      <PageMeta title="Cybersecurity & creative technology" description="Explore the cybersecurity, web and creative work of Ademola McOyett. Based in Florida." />
+      <PageMeta title="Cybersecurity & creative technology" description="Explore the cybersecurity, web and creative work of Ademola McOyett." />
       <Hero />
       <ProjectsPreview />
       <About />
