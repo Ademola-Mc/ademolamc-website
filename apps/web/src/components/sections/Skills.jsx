@@ -1,6 +1,12 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-const skills = [['Network & system security', 'Linux, Windows administration, and network fundamentals', 'cybersecurity'], ['Threat analysis & risk', 'Security assessment, threat analysis, and ethical hacking', 'cybersecurity'], ['Web & digital experiences', 'Website projects and practical applications', 'web-design'], ['Creative practice', 'Graphic design, audio engineering, and production', 'graphic-design']];
+import { Globe, Palette, Radar, ShieldCheck } from 'lucide-react';
+import SkillCarousel from '@/components/SkillCarousel';
+const skills = [
+  { icon: ShieldCheck, title: 'Network & system security', description: 'Linux, Windows administration, and network fundamentals', category: 'cybersecurity' },
+  { icon: Radar, title: 'Threat analysis & risk', description: 'Security assessment, threat analysis, and ethical hacking', category: 'cybersecurity' },
+  { icon: Globe, title: 'Web & digital experiences', description: 'Website projects and practical applications', category: 'web-design' },
+  { icon: Palette, title: 'Creative practice', description: 'Graphic design, audio engineering, and production', category: 'graphic-design' },
+];
 export default function Skills() {
-  return <section id="skills" className="site-container section-space"><div className="section-heading"><p className="eyebrow">Capabilities</p><h2>Skills in context.</h2><p className="muted">Explore the work and training behind the practice.</p></div><div className="capability-grid">{skills.map(([title, description, category]) => <article key={title} className="capability"><h3>{title}</h3><p>{description}</p><Link className="text-link" to={'/projects?category=' + category}>Explore related work →</Link></article>)}</div></section>;
+  return <section id="skills" className="site-container section-space"><div className="section-heading"><p className="eyebrow">Capabilities</p><h2>Skills in context.</h2><p className="muted">Explore the work and training behind the practice.</p></div><SkillCarousel skills={skills} /></section>;
 }
