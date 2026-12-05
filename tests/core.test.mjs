@@ -10,6 +10,8 @@ import {captureStill} from '../apps/web/src/lib/backgroundStill.js';
 import {frontIndex,ringAngle,shortestTurn,swipeDirection} from '../apps/web/src/lib/carousel.js';
 import {copyText} from '../apps/web/src/lib/clipboard.js';
 import {HOME_DESCRIPTION,HOME_TITLE,SHARE_IMAGE} from '../apps/web/src/lib/site.js';
+import {navCurrent} from '../apps/web/src/lib/nav.js';
+import {categories,workMeta} from '../apps/web/src/lib/categories.js';
 test('pausing captures a still of the background, or nothing when the browser cannot',async()=>{
  const urls={createObjectURL:blob=>`blob:${blob.type}`};
  const canvas=result=>({toBlob(done,type,quality){if(result instanceof Error)throw result;this.asked=[type,quality];done(result);}});
@@ -219,4 +221,68 @@ test('the site does not say where Ademola lives',()=>{
  const files=[...sourceFiles(),new URL('../apps/web/public/llms.txt',import.meta.url),new URL('../apps/web/index.html',import.meta.url)];
  const found=files.filter(file=>/Florida,\s*USA|Florida-based|based in Florida/i.test(readFileSync(file,'utf8'))).map(file=>file.pathname.split('/apps/web/')[1]);
  assert.deepEqual(found,[]);
+});
+// CSS rules as [selectors, declarations], comments removed; rules inside @media and @layer blocks are included.
+const cssRules=css=>[...css.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([,selectors,body])=>[selectors.trim().replace(/\s+/g,' '),body]);
+const stylesheets=()=>['index.css','glass.css'].map(name=>[name,cssRules(readFileSync(new URL(name,SRC),'utf8'))]);
+test('the nav marks the page shown, and the section a project or an article belongs to',()=>{
+ const at=(pathname,hash='')=>({pathname,hash});
+ assert.equal(navCurrent('/projects',at('/projects')),'page');
+ assert.equal(navCurrent('/projects',at('/projects/cybersecurity/6')),'true');
+ assert.equal(navCurrent('/blog',at('/blog/12')),'true');
+ assert.equal(navCurrent('/blog',at('/blogroll')),undefined);
+ assert.equal(navCurrent('/projects',at('/')),undefined);
+ assert.equal(navCurrent('/#about',at('/','#about')),'page');
+ assert.equal(navCurrent('/#about',at('/')),undefined);
+ assert.equal(navCurrent('/#contact',at('/projects','#contact')),undefined);
+});
+test('Work pages are titled by the nav label and the category shown',()=>{
+ assert.deepEqual(workMeta(categories.find(c=>c.id==='web-design')),{title:'Work: Web design',description:'Explore web design work by Ademola McOyett.'});
+ assert.equal(new Set(categories.map(c=>workMeta(c).title)).size,categories.length,'each category needs a title of its own');
+ const page=readFileSync(new URL('pages/ProjectsPage.jsx',SRC),'utf8');
+ assert.match(page,/workMeta\(/);assert.doesNotMatch(page,/Selected work/);
+});
+test('headings and labels take their size from one type scale',()=>{
+ const index=readFileSync(new URL('index.css',SRC),'utf8');
+ assert.deepEqual([...index.matchAll(/(--text-[a-z0-9]+):/g)].map(m=>m[1]),['--text-label','--text-body','--text-title','--text-subhead','--text-h2','--text-h1','--text-display']);
+ const sizes={};
+ for(const [name,rules] of stylesheets())for(const [selectors,body] of rules){
+  if(!/(^|[\s,>(])h[1-3]\b|\.eyebrow|\.collection-title/.test(selectors.replace(/:not\([^)]*\)/g,'')))continue;
+  for(const [,value] of body.matchAll(/font-size:([^;]+)/g)){
+   assert.match(value.trim(),/^var\(--text-[a-z0-9]+\)$/,`${name}: ${selectors} sets font-size:${value}`);
+   for(const selector of selectors.split(','))sizes[selector.trim()]=value.trim();
+  }
+ }
+ // Sibling headings on Work read as one level.
+ assert.ok(sizes['.collection-title']);assert.equal(sizes['.credentials>h2'],sizes['.collection-title']);
+ const sized=sourceFiles().filter(file=>/\.jsx$/.test(file.pathname)&&/<h[1-6][^>]*className="[^"]*\btext-(xs|sm|base|lg|[2-9]?xl)\b/.test(readFileSync(file,'utf8'))).map(file=>file.pathname.split('/src/')[1]);
+ assert.deepEqual(sized,[],'headings take the scale, not a Tailwind size');
+});
+test('controls share one motion language',()=>{
+ const glass=readFileSync(new URL('glass.css',SRC),'utf8');
+ for(const token of ['--motion-fast','--motion-base','--ease-out'])assert.equal(glass.split(token+':').length,2,`define ${token} once`);
+ // The glint follows the pointer, and the skills ring and the background fade keep their own slower timing.
+ const own=selectors=>/\.skill-ring|\.skill-panel|\.shader-live/.test(selectors);
+ for(const [name,rules] of stylesheets())for(const [selectors,body] of rules){
+  if(own(selectors))continue;
+  for(const [,value] of body.matchAll(/transition:([^;]+)/g))for(const part of value.split(/,(?![^(]*\))/)){
+   if(/--m[xy]\b/.test(part))continue;
+   assert.match(part,/var\(--motion-(fast|base)\) var\(--ease-out\)/,`${name}: ${selectors}: ${part.trim()}`);
+  }
+ }
+ assert.match(glass,/:active[^{]*\{[^}]*scale\(\.98\)/,'a press sinks to 98%');
+ assert.match(glass,/translateX\(3px\)/);assert.match(glass,/translate\(3px,-3px\)/);
+});
+test('“Let’s talk” leads to the contact card instead of a mail app',()=>{
+ for(const file of ['components/layout/Navbar.jsx','pages/ProjectDetailPage.jsx']){
+  const source=readFileSync(new URL(file,SRC),'utf8');
+  assert.doesNotMatch(source,/mailto:/,file);
+  assert.match(source,/<Link[^>]*to="\/#contact"[^>]*>Let’s talk/,file);
+ }
+});
+test('the phone menu stays rendered and inert while closed, so it can slide rather than snap',()=>{
+ const nav=readFileSync(new URL('components/layout/Navbar.jsx',SRC),'utf8');
+ assert.doesNotMatch(nav,/hidden=\{/);
+ assert.match(nav,/inert=\{open \? undefined : ''\}/,'React 18 needs inert as an empty string');
+ assert.ok(stylesheets().some(([,rules])=>rules.some(([selectors,body])=>/\.mobile-nav/.test(selectors)&&/transition:/.test(body))));
 });

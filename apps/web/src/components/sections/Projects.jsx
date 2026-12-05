@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getProjects, isCredential } from '@/lib/portfolio';
 import useQuery from '@/hooks/useQuery';
 import ProjectCard from '@/components/ProjectCard';
+import Arrow from '@/components/Arrow';
 function Featured({
   category
 }) {
@@ -13,5 +14,5 @@ function Featured({
   return project ? <ProjectCard project={project} category={category} /> : null;
 }
 export default function ProjectsPreview() {
-  return <section id="projects" className="site-container section-space"><div className="section-heading heading-row"><div><p className="eyebrow">Selected work</p><h2>Ideas into practice.</h2></div><Link to="/projects" className="text-link">Explore all work →</Link></div><div className="project-grid"><Featured category="cybersecurity" /><Featured category="web-design" /><Featured category="graphic-design" /></div></section>;
+  return <section id="projects" className="site-container section-space"><div className="section-heading heading-row"><div><p className="eyebrow">Selected work</p><h2>Ideas into practice.</h2></div><Link to="/projects" className="text-link">Explore all work <Arrow /></Link></div><div className="project-grid"><Featured category="cybersecurity" /><Featured category="web-design" /><Featured category="graphic-design" /></div></section>;
 }

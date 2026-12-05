@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { categories, getCategory, getProjects, isCredential } from '@/lib/portfolio';
+import { categories, getCategory, getProjects, isCredential, workMeta } from '@/lib/portfolio';
 import useQuery from '@/hooks/useQuery';
 import ProjectCard from '@/components/ProjectCard';
 import QueryState from '@/components/QueryState';
 import PageMeta from '@/components/PageMeta';
+import Arrow from '@/components/Arrow';
 export default function ProjectsPage() {
   const [params, setParams] = useSearchParams();
   const category = getCategory(params.get('category'))?.id || 'cybersecurity';
@@ -15,7 +16,8 @@ export default function ProjectsPage() {
   const visible = category === 'graphic-design' && filter !== 'all' ? records.filter(p => p.category === filter) : records;
   const work = visible.filter(p => !isCredential(p));
   const credentials = visible.filter(isCredential);
-  return <div className="site-container page-section"><PageMeta title="Selected work" description="Explore cybersecurity labs, websites, visual design, video and applications by Ademola McOyett." /><header className="page-heading"><p className="eyebrow">Portfolio</p><h1>Curiosity, put to work.</h1><p className="muted reading-width">A collection of technical projects, creative work, and the training behind them.</p><a className="text-link" href="https://github.com/Ademola-Mc" target="_blank" rel="noopener noreferrer">Find me on GitHub ↗</a></header>
+  const meta = workMeta(getCategory(category));
+  return <div className="site-container page-section"><PageMeta title={meta.title} description={meta.description} /><header className="page-heading"><p className="eyebrow">Portfolio</p><h1>Curiosity, put to work.</h1><p className="muted reading-width">A collection of technical projects, creative work, and the training behind them.</p><a className="text-link" href="https://github.com/Ademola-Mc" target="_blank" rel="noopener noreferrer">Find me on GitHub <Arrow to="out" /></a></header>
  <div className="category-mobile"><label htmlFor="work-category">Explore a discipline</label><select id="work-category" value={category} onChange={e => setParams({
         category: e.target.value
       })}>{categories.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></div>

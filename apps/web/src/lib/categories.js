@@ -32,4 +32,10 @@ export const categories = [{
   fields: 'id,title,description,image_url,github_url,live_demo_url,created_at'
 }];
 export const getCategory = id => categories.find(c => c.id === id);
+// Work pages are titled by the nav label and the category shown, so each view has its own name in
+// tabs, history and search results.
+export const workMeta = category => ({
+  title: `Work: ${category.label}`,
+  description: `Explore ${category.plural} by Ademola McOyett.`
+});
 export const projectPath = (category, id) => `/projects/${category}/${encodeURIComponent(id)}`;

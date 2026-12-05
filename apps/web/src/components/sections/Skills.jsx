@@ -8,5 +8,5 @@ const skills = [
   { icon: Palette, title: 'Creative practice', description: 'Graphic design, audio engineering, and production', category: 'graphic-design' },
 ];
 export default function Skills() {
-  return <section id="skills" className="site-container section-space"><div className="section-heading"><p className="eyebrow">Capabilities</p><h2>Skills in context.</h2><p className="muted">Explore the work and training behind the practice.</p></div><SkillCarousel skills={skills} /></section>;
+  return <section id="skills" className="site-container section-space"><SkillCarousel skills={skills}><div className="section-heading"><p className="eyebrow">Capabilities</p><h2>Skills in context.</h2><p className="muted">Explore the work and training behind the practice.</p></div></SkillCarousel></section>;
 }

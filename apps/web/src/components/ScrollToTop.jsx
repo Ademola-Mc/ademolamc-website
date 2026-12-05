@@ -20,6 +20,11 @@ export default function ScrollToTop() {
       passive: true
     });
     const queryOnly = before?.pathname === location.pathname && before?.hash === location.hash;
+    // A link within the page (About, Contact, the wordmark on the home page) glides, so visitors see where
+    // they went; arriving from another page jumps, as there is nothing on screen to follow. The fixed
+    // header's height is kept clear by scroll-margin-top (index.css).
+    const samePage = before?.pathname === location.pathname && navigation !== 'POP';
+    const behavior = samePage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant';
     let observer;
     let timeout;
     const restore = () => {
@@ -33,9 +38,12 @@ export default function ScrollToTop() {
       }
       if (location.hash && !target) return false;
       if (navigation === 'POP' && positions.has(location.key)) window.scrollTo(0, positions.get(location.key));else if (location.hash) target.scrollIntoView({
-        behavior: 'instant',
+        behavior,
         block: 'start'
-      });else if (!queryOnly) window.scrollTo(0, 0);
+      });else if (!queryOnly) window.scrollTo({
+        top: 0,
+        behavior
+      });
       if (!queryOnly && navigation !== 'POP' && target) {
         target.setAttribute('tabindex', '-1');
         target.focus({

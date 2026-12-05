@@ -2,8 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { frontIndex, ringAngle, shortestTurn, swipeDirection } from '@/lib/carousel';
+import Arrow from '@/components/Arrow';
 
-// Tall glass panels on a 3D ring that keeps turning while the mouse is over it.
+// Tall glass panels on a 3D ring that keeps turning while the mouse is over it. children is the
+// section's heading: on wide screens it sits in a left column with the arrows and dots, beside the ring.
 // Design: docs/superpowers/specs/2026-12-05-skills-carousel-design.md
 const FIRST_STEP_MS = 1000; // a quick pass over the ring does not turn it
 const STEP_MS = 2500; // 0.9s turn (glass.css) + 1.6s rest to read and click
@@ -17,7 +19,7 @@ function place(index, front, count) {
   return offset === 1 || offset === count - 1 ? 'side' : 'back';
 }
 
-export default function SkillCarousel({ skills }) {
+export default function SkillCarousel({ skills, children }) {
   const count = skills.length;
   const [turn, setTurn] = useState(0);
   const [hovered, setHovered] = useState(false);
@@ -80,6 +82,7 @@ export default function SkillCarousel({ skills }) {
   };
 
   return <div className="skill-carousel" role="region" aria-label="Skills" onKeyDown={onKeyDown} onFocus={onFocus} onBlur={onBlur}>
+    <div className="skill-intro">{children}</div>
     <div className="skill-stage" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}
       onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null; }}>
       <ul className="skill-ring" style={{ transform: `translateZ(calc(var(--skill-radius) * -1)) rotateY(${ringAngle(turn, count)}deg)` }}>
@@ -89,7 +92,7 @@ export default function SkillCarousel({ skills }) {
             <h3>{title}</h3>
             <p>{description}</p>
             {/* Tabbing to a hidden panel's link turns that panel to the front first. */}
-            <Link className="text-link" to={'/projects?category=' + category} onFocus={() => goTo(index)}>Explore related work →</Link>
+            <Link className="text-link" to={'/projects?category=' + category} onFocus={() => goTo(index)}>Explore related work <Arrow /></Link>
           </li>)}
       </ul>
     </div>

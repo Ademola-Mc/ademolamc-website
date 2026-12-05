@@ -92,7 +92,7 @@ const Comments = ({
     });
   };
   return <div className="mt-8 pt-8 border-t border-white/10">
-      <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
+      <h2 className="comments-title font-bold text-white mb-6 flex items-center">
         <MessageSquare className="mr-3 h-6 w-6 text-primary" />
         Comments ({comments.length})
       </h2>

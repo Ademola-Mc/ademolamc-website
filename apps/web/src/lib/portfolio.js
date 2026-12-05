@@ -1,6 +1,6 @@
 import { requireSupabase } from '@/lib/supabaseClient';
 import { getCategory } from './categories';
-export { categories, getCategory, projectPath } from './categories';
+export { categories, getCategory, projectPath, workMeta } from './categories';
 export const isCredential = p => Boolean(p.certificate_url && !/lab/i.test(p.title));
 export async function getProjects(id) {
   const category = getCategory(id);

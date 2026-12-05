@@ -22,14 +22,14 @@ export default function Contact() {
         <a className="contact-link" href="tel:+13522560548">
           <span className="contact-icon" aria-hidden="true"><Phone /></span>
           <span className="contact-text"><span className="contact-label">Phone</span> <span className="contact-value">+1 (352) 256-0548</span></span>
-          <ArrowRight className="contact-arrow" aria-hidden="true" />
+          <ArrowRight className="contact-arrow arrow" data-dir="right" aria-hidden="true" />
         </a>
       </div>
       <div className="contact-row">
         <a className="contact-link" href="https://github.com/Ademola-Mc" target="_blank" rel="noopener noreferrer">
           <span className="contact-icon" aria-hidden="true"><Github /></span>
           <span className="contact-text"><span className="contact-label">GitHub</span> <span className="contact-value">Ademola-Mc</span><span className="sr-only"> (opens in a new tab)</span></span>
-          <ArrowUpRight className="contact-arrow contact-arrow-out" aria-hidden="true" />
+          <ArrowUpRight className="contact-arrow arrow" data-dir="out" aria-hidden="true" />
         </a>
       </div>
     </div>
