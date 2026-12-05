@@ -214,4 +214,19 @@ body:has(.shader-motion-toggle) .site-footer {padding-bottom:5rem;}
   .contact-link:hover .contact-arrow {color:var(--brand);transform:translateX(3px);}
   .contact-link:hover .contact-arrow-out {transform:translate(3px,-3px);}
 }
+/* Phones: Copy shrinks to its icon (the button keeps its accessible name) and the rows tighten, so
+   the address fits on one line at 375px; narrower screens wrap it after the "@" (<wbr> in the JSX). */
+@media(max-width:639px) {
+  .contact-link {gap:.75rem;padding:.6rem .5rem;}
+  .contact-status {margin-left:.5rem;}
+  .contact-value {font-size:1rem;}
+  .contact-copy {width:44px;padding:0;justify-content:center;}
+  .contact-copy span {display:none;}
+}
+/* The narrowest phones (320px): a little more room, so "ademolamc.com" and the number stay whole. */
+@media(max-width:359px) {
+  .contact-details {padding:1rem;}
+  .contact-icon {width:36px;height:36px;}
+  .contact-value {font-size:.95rem;}
+}
 @media(forced-colors:active) {.contact-icon,.contact-status {border-color:ButtonText;box-shadow:none;}}

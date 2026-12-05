@@ -5,6 +5,7 @@ import CopyButton from '@/components/CopyButton';
 // The card: a status pill, then one action row per way to connect.
 // Design: docs/superpowers/specs/2026-12-05-contact-card-design.md
 const EMAIL = 'dev@ademolamc.com';
+const [EMAIL_USER, EMAIL_DOMAIN] = EMAIL.split('@');
 
 export default function Contact() {
   return <section id="contact" className="section-space contact-section"><div className="site-container contact-layout"><div><p className="eyebrow">Start a conversation</p><h2>Let’s put good<br />ideas to work.</h2><p className="muted reading-width">Exploring professional roles in content creation, video editing, and cybersecurity or creative collaboration. Get in touch about technology or security.</p></div>
@@ -13,7 +14,7 @@ export default function Contact() {
       <div className="contact-row">
         <a className="contact-link" href={'mailto:' + EMAIL}>
           <span className="contact-icon" aria-hidden="true"><Mail /></span>
-          <span className="contact-text"><span className="contact-label">Email</span> <span className="contact-value contact-email">{EMAIL}</span></span>
+          <span className="contact-text"><span className="contact-label">Email</span> <span className="contact-value contact-email">{EMAIL_USER}@<wbr />{EMAIL_DOMAIN}</span></span>
         </a>
         <CopyButton text={EMAIL} label="Copy email address" />
       </div>
