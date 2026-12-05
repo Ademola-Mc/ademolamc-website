@@ -191,9 +191,10 @@ What changed from the starting values, and why:
   frame where one was in view (61 against 76 frames per second with the project overview on
   screen). The user chose to remove it, so the SVG filter, the `glass-refract` class and its CSS
   are gone, and the glass looks the same in every browser.
-- **Build:** `glass.css` must not contain hand-written `-webkit-backdrop-filter`. The minifier
-  treats it and a `var()` `backdrop-filter` as duplicates and keeps only the prefixed one, which
-  Chrome and Firefox ignore. The build adds the prefix itself; a test guards this.
+- **Build:** `glass.css` must not contain hand-written `-webkit-backdrop-filter`. When the
+  prefixed copy comes after `backdrop-filter`, the minifier (LightningCSS) merges the two and keeps
+  only the prefixed one, which Chrome and Firefox ignore. The build adds the prefix itself; a test
+  guards this.
 
 Results:
 
