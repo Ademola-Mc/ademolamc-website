@@ -1,4 +1,4 @@
-// Measures text contrast on the glass surfaces and the frame-rate cost of refraction.
+// Measures text contrast on the glass surfaces and the frame rate with the shader running.
 // Usage: node tools/glass-check.mjs [--phone] <url> [<url> ...]
 // Opens its own Chrome window with a throwaway profile. Set CHROME_PATH to use another Chromium.
 import {spawn} from 'node:child_process';
@@ -225,17 +225,10 @@ try {
       for (const y of new Set([0, busiest.y])) {
         await evaluate(`scrollTo(0, ${y})`);
         await sleep(500);
-        // Alternate on and off so a change in machine load affects both sides alike.
-        const on = [], off = [];
-        for (let round = 0; round < 3; round++) {
-          await evaluate(`document.documentElement.classList.add('glass-refract')`);
-          on.push(await evaluate('__glass.fps()'));
-          await evaluate(`document.documentElement.classList.remove('glass-refract')`);
-          off.push(await evaluate('__glass.fps()'));
-        }
-        await evaluate(`document.documentElement.classList.add('glass-refract')`);
-        const average = list => Math.round(list.reduce((a, b) => a + b, 0) / list.length);
-        console.log(`  frames per second at ${y}px: ${average(on)} with refraction (${on.join(', ')}), ${average(off)} without (${off.join(', ')})`);
+        const rounds = [];
+        for (let round = 0; round < 3; round++) rounds.push(await evaluate('__glass.fps()'));
+        const average = Math.round(rounds.reduce((a, b) => a + b, 0) / rounds.length);
+        console.log(`  frames per second at ${y}px: ${average} (${rounds.join(', ')})`);
       }
     } else if (!phone) {
       console.log('  shader did not start, so the frame rate was not measured');

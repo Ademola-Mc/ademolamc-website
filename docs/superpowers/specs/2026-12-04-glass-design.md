@@ -2,7 +2,8 @@
 
 Date: 2026-12-04
 Status: implemented on branch `glass-redesign`; see "Outcome" at the end for the values the
-measurements settled on, which supersede the starting values below.
+measurements settled on, which supersede the starting values below. Refraction (section 2) was
+built, measured and then removed at the user's choice; the rest stands.
 
 ## Goal
 
@@ -110,7 +111,7 @@ CSS use: both the sheen and the rim add a layer
 `radial-gradient(circle <size> at var(--mx) var(--my), …, transparent)` on top of their fixed
 gradient. The sizes are fixed (sheen 170px, rim 130px) so the glint looks the same on small and large panels; a percentage stop would spread it across a large card until it disappears. The sheen's layer is `rgba(255,255,255,.2)`; the rim's is `rgba(255,255,255,.95)`.
 
-### Refraction
+### Refraction (removed; see Outcome)
 
 - One SVG filter, `#glass-refract`, is added to `apps/web/index.html` as static markup, so the
   Content Security Policy is unaffected. It uses `feTurbulence` (`fractalNoise`,
@@ -185,9 +186,11 @@ What changed from the starting values, and why:
 - **Pointer glint behind text:** `rgba(255,255,255,.12)` (was `.2`), 170px across. The rim
   glint stays at `.95`, 130px across. Both sizes are fixed so the glint looks the same on every panel.
 - **Tint:** `.44` on desktop (start `.38`), `.68` in the header (start `.62`), `.55` on phones.
-- **Refraction:** only on the single large panels, `.hero-portrait`, `.project-overview` and
-  `.case-study`. Across every card it cost 27% of the frame rate. The filter no longer blurs its
-  noise (`feGaussianBlur` removed), which saves work each frame and looks the same.
+- **Refraction: removed.** On every card it cost 27% of the frame rate. Limited to the three
+  large panels (`.hero-portrait`, `.project-overview`, `.case-study`) it still cost about 3 ms a
+  frame where one was in view (61 against 76 frames per second with the project overview on
+  screen). The user chose to remove it, so the SVG filter, the `glass-refract` class and its CSS
+  are gone, and the glass looks the same in every browser.
 - **Build:** `glass.css` must not contain hand-written `-webkit-backdrop-filter`. The minifier
   treats it and a `var()` `backdrop-filter` as duplicates and keeps only the prefixed one, which
   Chrome and Firefox ignore. The build adds the prefix itself; a test guards this.
@@ -196,8 +199,7 @@ Results:
 
 - **Contrast:** every text line on a glass surface passes, including with the glint behind it.
   Lowest: 5.00 on desktop (needs 4.5), 5.14 on phones.
-- **Frame rate:** where no refracting panel is in view, refraction costs nothing measurable. With
-  a large refracting panel in view it still costs about 3 ms a frame: 61 against 76 frames per
-  second with the project overview on screen, and 64 against 73 at the top of the home page in one
-  run (66 against 67 in another). It stayed above 60 on the test machine. Runs while the machine
-  was busy elsewhere fell to about 20 frames per second either way and were not used.
+- **Frame rate:** what ships now is what the checker measured with refraction switched off: 73
+  frames per second at the top of the home page, 76 with the project overview on screen, and 119
+  at the top of `/projects`. Two runs after the removal came in at 20–41 on every page, including
+  pages that never had refraction, because the machine was busy with other work; they were not used.

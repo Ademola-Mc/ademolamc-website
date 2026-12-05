@@ -1,4 +1,4 @@
-// Pointer light and refraction for the glass surfaces styled in src/glass.css.
+// Pointer light for the glass surfaces styled in src/glass.css.
 // Design: docs/superpowers/specs/2026-12-04-glass-design.md
 
 // Must match the "/* glass surfaces */" rule in src/glass.css (tests/core.test.mjs checks this).
@@ -11,13 +11,10 @@ export function glintPosition(rect, x, y) {
   return {mx: percent(x, rect.left, rect.width), my: percent(y, rect.top, rect.height)};
 }
 
-// Turns on refraction (Chromium only) and the pointer glint (mouse or trackpad, motion allowed).
+// Turns on the pointer glint (mouse or trackpad, motion allowed).
 // Returns a function that removes the listeners again.
 export function startGlass(win = window) {
   const doc = win.document;
-  // Only Chromium exposes userAgentData, and only Chromium renders SVG filters in backdrop-filter;
-  // elsewhere that declaration would drop the blur entirely.
-  if (win.navigator.userAgentData) doc.documentElement.classList.add('glass-refract');
   const finePointer = win.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const reducedMotion = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!finePointer || reducedMotion) return () => {};

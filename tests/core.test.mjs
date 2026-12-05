@@ -60,27 +60,23 @@ test('the glint position is a clamped percentage of the surface',()=>{
  assert.deepEqual(glintPosition(rect,133.4,50),{mx:16.7,my:0});
  assert.deepEqual(glintPosition({left:0,top:0,width:0,height:0},10,10),{mx:0,my:0});
 });
-function fakeWindow({fine=true,reduced=false,chromium=true}={}){
- const listeners=new Map(),frames=[],classes=new Set();
+function fakeWindow({fine=true,reduced=false}={}){
+ const listeners=new Map(),frames=[];
  const target=name=>({
   addEventListener:(type,fn)=>listeners.set(name+':'+type,[...(listeners.get(name+':'+type)||[]),fn]),
   removeEventListener:(type,fn)=>listeners.set(name+':'+type,(listeners.get(name+':'+type)||[]).filter(f=>f!==fn)),
  });
  const card={props:{},style:{setProperty(k,v){card.props[k]=v;},removeProperty(k){delete card.props[k];}},getBoundingClientRect:()=>({left:0,top:0,width:200,height:100})};
  const hit={surface:card,closest(){return this.surface;}};
- const documentElement={...target('root'),classList:{add:name=>classes.add(name)}};
- const win={...target('win'),navigator:chromium?{userAgentData:{}}:{},
+ const documentElement=target('root');
+ const win={...target('win'),
   matchMedia:query=>({matches:query.includes('reduced-motion')?reduced:fine}),
   requestAnimationFrame:fn=>frames.push(fn),cancelAnimationFrame(){},
   document:{...target('doc'),documentElement,elementFromPoint:()=>hit}};
  const fire=(key,event={})=>(listeners.get(key)||[]).forEach(fn=>fn(event));
  const flush=()=>frames.splice(0).forEach(fn=>fn());
- return {win,card,hit,classes,listeners,fire,flush};
+ return {win,card,hit,listeners,fire,flush};
 }
-test('glass refraction is switched on only where Chromium can render it',()=>{
- const chromium=fakeWindow();startGlass(chromium.win);assert.ok(chromium.classes.has('glass-refract'));
- const other=fakeWindow({chromium:false});startGlass(other.win);assert.ok(!other.classes.has('glass-refract'));
-});
 test('the glint follows a mouse over a glass surface and rests when it leaves',()=>{
  const page=fakeWindow();startGlass(page.win);
  page.fire('doc:pointermove',{clientX:50,clientY:25});page.flush();
@@ -99,7 +95,7 @@ test('touch screens and reduced motion keep the fixed light',()=>{
  for(const options of [{fine:false},{reduced:true}]){
   const page=fakeWindow(options);const stop=startGlass(page.win);
   assert.equal((page.listeners.get('doc:pointermove')||[]).length,0);
-  assert.ok(page.classes.has('glass-refract'));stop();
+  stop();
  }
 });
 test('stopping the glass light removes its listeners and resets the surface',()=>{
@@ -108,11 +104,6 @@ test('stopping the glass light removes its listeners and resets the surface',()=
  stop();
  for(const key of ['doc:pointermove','root:pointerleave','win:scroll'])assert.equal(page.listeners.get(key).length,0);
  assert.deepEqual(page.card.props,{});
-});
-test('the refraction filter ships in the page shell',()=>{
- const html=readFileSync(new URL('../apps/web/index.html',import.meta.url),'utf8');
- assert.match(html,/<filter id="glass-refract"/);
- assert.match(html,/<feDisplacementMap [^>]*scale="18"/);
 });
 test('the glass surfaces in the stylesheet and the pointer script match',()=>{
  const css=readFileSync(new URL('../apps/web/src/glass.css',import.meta.url),'utf8');

@@ -1,6 +1,6 @@
 /* Clear liquid glass: one shared material for every glass surface.
    Design: docs/superpowers/specs/2026-12-04-glass-design.md
-   src/lib/glass.js moves the glint with the pointer and switches refraction on in Chromium. */
+   src/lib/glass.js moves the glint with the pointer. */
 @property --mx {syntax:'<percentage>';inherits:true;initial-value:18%;}
 @property --my {syntax:'<percentage>';inherits:true;initial-value:0%;}
 :root,.dark {
@@ -128,12 +128,6 @@ body {isolation:isolate;}
   .capability,.project-overview,.case-study,.article-list article,.contact-details,.education-item {padding:1.4rem;}
   .hero-portrait {border-radius:28px 28px 48px 28px;}
   .contact-details {width:100%;min-width:0;}.contact-details>a{max-width:100%;}
-}
-/* Refraction: Chromium only (src/lib/glass.js adds the class), single large panels only (on every card it cost 27% of the
-   frame rate across all cards; tools/glass-check.mjs measures it), never on
-   phones or when transparency is reduced. */
-@media(min-width:640px) and (prefers-reduced-transparency:no-preference) {
-  .glass-refract :is(.hero-portrait,.project-overview,.case-study) {backdrop-filter:url(#glass-refract) var(--glass-backdrop);}
 }
 @supports not ((backdrop-filter:blur(1px))) {
   .site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.auth-dialog,.article-list article,.education-item,.contact-details {--glass-tint:rgba(30,38,43,.96);}
