@@ -7,7 +7,7 @@ const education = [{
 }, {
   school: 'Kingdom Audio College',
   award: 'B.Sc. in Analog & Digital Audio Engineering',
-  description: 'Completed a bachelor’s-equivalent degree in audio engineering and music production, providing a strong foundation in technical problem-solving and creative innovation.'
+  description: 'Completed a bachelor’s degree in audio engineering and music production, providing a strong foundation in technical problem-solving and creative innovation.'
 }];
 export default function Education() {
   return <section id="education" className="site-container section-space">
