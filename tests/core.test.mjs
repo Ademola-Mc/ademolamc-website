@@ -214,3 +214,9 @@ test('no colour from the old purple theme is left',()=>{
  const found=sourceFiles().filter(file=>legacy.test(readFileSync(file,'utf8'))).map(file=>file.pathname.split('/src/')[1]);
  assert.deepEqual(found,[]);
 });
+test('the site does not say where Ademola lives',()=>{
+ // Removed at the owner's request from the hero, the meta description, About and llms.txt. The University of Florida, as a school, stays.
+ const files=[...sourceFiles(),new URL('../apps/web/public/llms.txt',import.meta.url),new URL('../apps/web/index.html',import.meta.url)];
+ const found=files.filter(file=>/Florida,\s*USA|Florida-based|based in Florida/i.test(readFileSync(file,'utf8'))).map(file=>file.pathname.split('/apps/web/')[1]);
+ assert.deepEqual(found,[]);
+});

@@ -1,6 +1,6 @@
 # Ademola McOyett
 
-> Portfolio of Ademola McOyett, a Florida-based cybersecurity professional with a background in audio engineering, web design and creative production.
+> Portfolio of Ademola McOyett, a cybersecurity professional with a background in audio engineering, web design and creative production.
 
 ## Pages
 - [Home](https://ademolamc.com/): Introduction, selected work, background, education, skills and contact details.
