@@ -133,9 +133,11 @@ gradient. The sizes are fixed (sheen 170px, rim 130px) so the glint looks the sa
 
 ## 3. Phones and fallbacks
 
-- **Phones (max-width 639px):** the shader does not load, so the background is still. Cards keep
-  `backdrop-filter: none` for smooth scrolling, as today. To make up for the missing blur, the
-  tint darkens a little (start at `.55`). Rim and sheen stay. `.site-header` keeps its blur.
+- **Phones (max-width 639px):** cards keep `backdrop-filter: none` for smooth scrolling. To make
+  up for the missing blur, the tint darkens a little (`.55`). Rim and sheen stay. `.site-header`
+  keeps its blur. Since 2026-12-05 the shader also runs on phones (the user's choice; the shader
+  library caps phones at 1.5x pixel density). Phones without WebGPU keep the still background, and
+  the pause button shrinks to a 44px icon so it covers less of the page.
 - **No backdrop-filter support:** a mostly solid tinted fill, with the rim kept (extends the
   existing `@supports not` block).
 - **`prefers-reduced-transparency: reduce`:** solid surfaces, no backdrop, no sheen.

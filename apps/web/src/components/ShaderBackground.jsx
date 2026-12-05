@@ -7,9 +7,10 @@ class BackgroundBoundary extends React.Component {
   componentDidCatch() { this.props.onFailure(); }
   render() { return this.state.failed ? null : this.props.children; }
 }
-// The shader runtime is about 390 KB compressed and keeps the GPU busy, so phones, data-saver
-// mode, slow connections and reduced-motion visitors keep the static background from glass.css.
-const WIDE_SCREEN = '(min-width: 768px)';
+// The shader runtime is about 390 KB compressed and keeps the GPU busy, so data-saver mode, slow
+// connections and reduced-motion visitors keep the static background from glass.css. Phones run it
+// too (the library caps them at 1.5x pixel density); without WebGPU it reports unavailable and the
+// static background stays.
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 function constrainedConnection() {
   const connection = navigator.connection;
@@ -27,16 +28,13 @@ export default function ShaderBackground() {
   const capturing = useRef(false);
   useEffect(() => {
     const motion = window.matchMedia(REDUCED_MOTION);
-    const wide = window.matchMedia(WIDE_SCREEN);
-    const preference = () => setAllowed(!motion.matches && wide.matches && !constrainedConnection());
+    const preference = () => setAllowed(!motion.matches && !constrainedConnection());
     const visibility = () => setVisible(!document.hidden);
     preference(); visibility();
     motion.addEventListener('change', preference);
-    wide.addEventListener('change', preference);
     document.addEventListener('visibilitychange', visibility);
     return () => {
       motion.removeEventListener('change', preference);
-      wide.removeEventListener('change', preference);
       document.removeEventListener('visibilitychange', visibility);
     };
   }, []);
@@ -79,6 +77,12 @@ export default function ShaderBackground() {
         <BinaryRays2 onReady={shaderReady} onUnavailable={fail} />
       </Suspense></BackgroundBoundary>
     </div>}
-    {active && ready && <button type="button" className="shader-motion-toggle" aria-pressed={paused} onClick={toggle}>{paused ? 'Resume background' : 'Pause background'}</button>}
+    {active && ready && <button type="button" className="shader-motion-toggle" aria-pressed={paused} onClick={toggle}>
+      {/* Phones show only the icon, so the fixed button covers less of the page; the label stays for screen readers. */}
+      <svg className="shader-motion-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        {paused ? <path d="M5 2.5v11l8.5-5.5z" /> : <path d="M4 3h3v10H4zm5 0h3v10H9z" />}
+      </svg>
+      <span className="shader-motion-label">{paused ? 'Resume background' : 'Pause background'}</span>
+    </button>}
   </>;
 }
