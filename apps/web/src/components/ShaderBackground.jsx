@@ -8,13 +8,25 @@ class BackgroundBoundary extends React.Component {
   render() { return this.state.failed ? null : this.props.children; }
 }
 // The shader runtime is about 390 KB compressed and keeps the GPU busy, so data-saver mode, slow
-// connections and reduced-motion visitors keep the static background from glass.css. Phones run it
+// connections and reduced-motion visitors keep the still of the ASCII from glass.css. Phones run it
 // too (the library caps them at 1.5x pixel density); without WebGPU it reports unavailable and the
-// static background stays.
+// still stays.
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 function constrainedConnection() {
   const connection = navigator.connection;
   return Boolean(connection && (connection.saveData || /2g|3g/.test(connection.effectiveType || '')));
+}
+// One mount of the live shader. It is clear until its first frame is drawn, then fades in over the
+// still underneath (glass.css); onShown runs once the fade has finished.
+function LiveShader({ layer, onReady, onShown, onFailure }) {
+  const [drawn, setDrawn] = useState(false);
+  const ready = () => { setDrawn(true); onReady(); };
+  const faded = event => { if (event.target === event.currentTarget && event.propertyName === 'opacity') onShown(); };
+  return <div ref={layer} className="shader-background shader-live" data-drawn={drawn} aria-hidden="true" onTransitionEnd={faded}>
+    <BackgroundBoundary onFailure={onFailure}><Suspense fallback={null}>
+      <BinaryRays2 onReady={ready} onUnavailable={onFailure} />
+    </Suspense></BackgroundBoundary>
+  </div>;
 }
 export default function ShaderBackground() {
   const [allowed, setAllowed] = useState(false);
@@ -67,16 +79,13 @@ export default function ShaderBackground() {
     capturing.current = false;
     setPaused(true);
   };
-  // On resume the still stays underneath until the shader draws again, so there is no flash.
-  const shaderReady = () => { setReady(true); if (!paused) setStill(null); };
+  // On resume the paused frame stays underneath until the shader has faded back in over it.
+  const shaderReady = () => setReady(true);
+  const shaderShown = () => setStill(null);
   const active = allowed && started && !failed;
   return <>
     {active && still && <div className="shader-background shader-still" aria-hidden="true"><img src={still} alt="" /></div>}
-    {active && visible && !paused && <div ref={layer} className="shader-background" aria-hidden="true">
-      <BackgroundBoundary onFailure={fail}><Suspense fallback={null}>
-        <BinaryRays2 onReady={shaderReady} onUnavailable={fail} />
-      </Suspense></BackgroundBoundary>
-    </div>}
+    {active && visible && !paused && <LiveShader layer={layer} onReady={shaderReady} onShown={shaderShown} onFailure={fail} />}
     {active && ready && <button type="button" className="shader-motion-toggle" aria-pressed={paused} onClick={toggle}>
       {/* Phones show only the icon, so the fixed button covers less of the page; the label stays for screen readers. */}
       <svg className="shader-motion-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">

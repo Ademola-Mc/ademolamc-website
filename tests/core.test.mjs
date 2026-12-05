@@ -148,3 +148,14 @@ test('copyText says whether the clipboard took the text',async()=>{
  assert.equal(await copyText('x',{writeText:()=>{throw new Error('blocked');}}),false);
  assert.equal(await copyText('x',null),false);
 });
+test('the static background is a still of the ASCII shader, light enough to load with the page',()=>{
+ // glass.css paints these under the live shader from the first paint, and they stay wherever the shader cannot run.
+ const css=readFileSync(new URL('../apps/web/src/glass.css',import.meta.url),'utf8');
+ const stills=[...new Set([...css.matchAll(/url\("?(\.\/assets\/ascii-still-[a-z]+\.webp)"?\)/g)].map(m=>m[1]))];
+ assert.deepEqual(stills.sort(),['./assets/ascii-still-tall.webp','./assets/ascii-still-wide.webp']);
+ for(const still of stills){
+  const file=readFileSync(new URL(`../apps/web/src/${still.slice(2)}`,import.meta.url));
+  assert.equal(file.toString('latin1',8,12),'WEBP',`${still} should be a WebP`);
+  assert.ok(file.length<=150*1024,`${still} is ${Math.round(file.length/1024)} KB; keep it under 150 KB`);
+ }
+});

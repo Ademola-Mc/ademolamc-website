@@ -20,14 +20,17 @@
   --glass-sheen:linear-gradient(118deg,rgba(255,255,255,.2),transparent 100px);
   --glass-depth:inset 0 1px 0 rgba(255,255,255,.55),0 18px 40px rgba(0,0,0,.45);
 }
-body {
-  background:#111619;
-  background-image:radial-gradient(ellipse at 85% 4%,rgba(159,179,189,.2),transparent 46%),linear-gradient(125deg,#101315,#20292e 48%,#0d1012);
-}
-/* Stationary facets provide depth behind the translucent surfaces, without motion. */
+body {background:#050c18;}
+/* The page opens on a still of the ASCII shader's first frame (captured from BinaryRays2 at 1920×1080
+   and 390×844), under the same shade as the live layer. The shader restarts from that frame each time
+   it mounts, so it fades in over the same picture, and the still stays wherever the shader cannot run
+   (no WebGPU, reduced motion, data saver). Its rows scale with the screen height, as the shader's do. */
 body::before {
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(148deg,transparent 0 28%,rgba(180,199,209,.13) 28.05%,rgba(57,68,75,.22) 28.2%,transparent 49%),linear-gradient(32deg,transparent 48%,rgba(0,0,0,.45) 48.2% 65%,rgba(208,224,232,.15) 65.1%,transparent 65.3%),linear-gradient(116deg,transparent 66%,rgba(0,0,0,.4) 66.2% 80%,rgba(205,219,227,.18) 80.1%,transparent 80.3%);
+  background:linear-gradient(90deg,rgba(9,15,18,.55),rgba(9,15,18,.25)),url("./assets/ascii-still-wide.webp") left top/cover no-repeat,#050c18;
+}
+@media(max-aspect-ratio:3/5) {
+  body::before {background-image:linear-gradient(90deg,rgba(9,15,18,.55),rgba(9,15,18,.25)),url("./assets/ascii-still-tall.webp");}
 }
 body {isolation:isolate;}
 ::selection {background:#39ff14;color:#161b1d;}
@@ -145,8 +148,12 @@ body {isolation:isolate;}
   .button-primary,.button-secondary,.site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.auth-dialog,.article-list article,.education-item,.contact-details {border:1px solid ButtonText;box-shadow:none;}
 }
 
-/* Shader 4754735: static body facets remain underneath as a GPU fallback. */
+/* Shader 4754735, drawn over the still of its first frame on body::before. */
 .shader-background {position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;}
+/* Each time the live shader mounts it stays clear until its first frame, then fades in over what is
+   underneath, so neither the start nor a return to the tab shows a jump. */
+.shader-live {opacity:0;transition:opacity .7s ease;}
+.shader-live[data-drawn="true"] {opacity:1;}
 /* The frozen frame shown while the background is paused (src/lib/backgroundStill.js). */
 .shader-still img {display:block;width:100%;height:100%;object-fit:cover;}
 /* Light enough for the glass to catch colour; the panels' own tint keeps text readable. */
