@@ -27,14 +27,18 @@ were rejected:
 - **Stage:** the four panels stand on a ring built with `transform-style: preserve-3d`. Panel `i`
   sits at `rotateY(i × 90deg) translateZ(R)`, and the ring turns with `rotateY(-turn × 90deg)`. The
   front panel faces the viewer, the two neighbours show as angled slivers at the sides, and the back
-  panel is hidden (`backface-visibility: hidden`). `R` and the stage perspective are tuned in the
-  preview so the neighbours stay visible without overlapping the front panel.
+  panel is hidden (`opacity: 0`). With perspective, the viewer sees the neighbours' back faces, so
+  `backface-visibility: hidden` would hide the slivers too: panels stay two-sided, and every panel
+  except the front one fades its content out, so no mirrored text shows. `R` and the stage
+  perspective are tuned in the preview so the neighbours stay visible without overlapping the front
+  panel.
 - **Panel size:** about 300×400px on desktop, about 260×360px on a 375px phone.
 - **Panel content (front face):** a `lucide-react` line icon in the brand green (`ShieldCheck`,
   `Radar`, `Globe`, `Palette`), the skill name (`h3`), the description, and the
   "Explore related work →" link to `/projects?category=…`.
 - **Turning:** while the pointer is over the stage (fine pointer only), the ring turns to the next
-  panel every 2.5s: a 0.9s eased turn (`cubic-bezier(.2,.7,.2,1)`), then a 1.6s rest, long enough to
+  panel 1s after the pointer arrives (so a quick pass over the section does not turn it), then every
+  2.5s: a 0.9s eased turn (`cubic-bezier(.2,.7,.2,1)`), then a 1.6s rest, long enough to
   read the panel and click its link. When the pointer leaves, the current turn finishes and the ring
   stops on that panel. The ring always takes the short way round: the next and previous controls
   move it one panel (including from the last panel back to the first), and a dot moves it at most
