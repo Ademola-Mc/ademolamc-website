@@ -1,7 +1,7 @@
 # Contact card: design
 
 Date: 2026-12-05
-Status: approved in brainstorming, ready for an implementation plan
+Status: implemented on branch `hero-copy`; see "Outcome" at the end
 
 ## Goal
 
@@ -52,7 +52,11 @@ The section text on the left ("Start a conversation", the heading and the roles 
 ## 2. Phones, keyboard, screen readers, other settings
 
 - **Phones (max-width 639px):** the card spans the full width, as now. Rows and the copy button keep
-  44px touch targets; the values wrap (`overflow-wrap: anywhere`) so nothing scrolls sideways.
+  44px touch targets. Copy shrinks to a 44px icon button (its accessible name stays "Copy email
+  address") and the rows tighten, so the address fits on one line at 375px. Below 360px the card's
+  padding, the icons (36px) and the values shrink a little more; the address then wraps after the
+  "@" (a `<wbr>` in the JSX) rather than mid-word. `overflow-wrap: anywhere` stays as a last resort,
+  so nothing scrolls sideways.
 - **Keyboard:** tab order is email link, Copy, phone link, GitHub link.
 - **Screen readers:** each link's name is its label and value ("Email dev@ademolamc.com"); the GitHub
   link adds a visually hidden "(opens in a new tab)". Icons have `aria-hidden="true"`. The copy
@@ -93,3 +97,20 @@ same `Contact.jsx`.
 
 - The section's heading and text, the footer, and other pages.
 - Deploying (merge, push, here.now and Hostinger are asked separately).
+
+## Outcome
+
+- **Checked in the preview:** the pill and three rows; the hover highlight (row, green icon ring and
+  glow, arrow shift); a real click on Copy put `dev@ademolamc.com` on the clipboard and showed
+  "Copied" for 2s, announced by the live region; with the clipboard stubbed to refuse, it showed
+  "Couldn't copy". Chrome's accessibility tree names the controls "Email dev@ademolamc.com", "Copy
+  email address", "Phone +1 (352) 256-0548" and "GitHub Ademola-Mc (opens in a new tab)", in that
+  tab order. Desktop at 1280px shows the two-column layout.
+- **Changed during the checks:**
+  - phones: at 375px the address broke mid-word beside the Copy button. Copy now shrinks to its
+    icon on phones and the rows tighten (see section 2); at 320px the address wraps after the "@".
+  - contrast: the small "Email" label measured 4.47 with the glint behind it (needs 4.5), so the
+    contact labels use `#d2d9dc`, a little lighter than `--quiet`.
+- **Contrast** (`tools/glass-check.mjs` on `/`): 0 lines below the minimum on desktop and phones.
+  Lowest contact line: 5.31 on desktop ("Email" with the glint), 5.27 on phones ("Open to new
+  roles"; measured before the labels were lightened, which only raises the label numbers).

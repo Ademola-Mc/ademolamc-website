@@ -200,7 +200,7 @@ body:has(.shader-motion-toggle) .site-footer {padding-bottom:5rem;}
 .contact-icon {flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:color .2s,border-color .2s,box-shadow .2s;}
 .contact-icon svg {width:20px;height:20px;}
 .contact-text {flex:1;min-width:0;display:flex;flex-direction:column;}
-.contact-label {font-size:.78rem;color:var(--quiet);}
+.contact-label {font-size:.78rem;color:#d2d9dc;} /* lighter than --quiet: the small label sits under the pointer glint */
 .contact-value {font-size:1.05rem;font-weight:600;overflow-wrap:anywhere;}
 .contact-email {color:var(--brand);}
 .contact-arrow {flex:none;width:20px;height:20px;color:var(--quiet);transition:transform .2s,color .2s;}
