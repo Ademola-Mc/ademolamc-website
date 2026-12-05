@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {createQueryCache} from '../apps/web/src/lib/queryCache.js';
 import {safeExternalUrl,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/content.js';
 import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
-import {readFileSync,readdirSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
 import {GLASS_SURFACES,glintPosition,startGlass} from '../apps/web/src/lib/glass.js';
 import {captureStill} from '../apps/web/src/lib/backgroundStill.js';
 import {frontIndex,ringAngle,shortestTurn,swipeDirection} from '../apps/web/src/lib/carousel.js';
+import {fadesBetween} from '../apps/web/src/lib/pageFade.js';
 import {copyText} from '../apps/web/src/lib/clipboard.js';
 import {HOME_DESCRIPTION,HOME_TITLE,SHARE_IMAGE} from '../apps/web/src/lib/site.js';
 import {navCurrent} from '../apps/web/src/lib/nav.js';
@@ -290,4 +291,38 @@ test('the hero photo fades out at the bottom instead of ending in a hard edge',(
  const body=stylesheets().flatMap(([,rules])=>rules).filter(([selectors])=>selectors.split(',').some(s=>s.trim()==='.hero-portrait>img')).map(([,b])=>b).join(';');
  assert.match(body,/(?:^|;)\s*mask-image:\s*linear-gradient\(\s*to bottom[^;]*transparent/,'give .hero-portrait>img a mask-image that fades to transparent at the bottom');
  assert.match(body,/-webkit-mask-image:\s*linear-gradient\(\s*to bottom[^;]*transparent/,'older Safari still needs the -webkit- mask');
+});
+test('an article starts at the same left edge as every other page',()=>{
+ const rules=stylesheets().flatMap(([,r])=>r);
+ assert.ok(!rules.some(([s,b])=>s.split(',').some(x=>x.trim()==='.reading-page')&&/max-width/.test(b)),'narrowing .reading-page itself centres the article away from the shared edge');
+ assert.ok(rules.some(([s,b])=>/\.reading-page ?> ?\*/.test(s)&&/max-width:\s*800px/.test(b)),'keep the 800 px reading width on its children instead');
+});
+test('pages cross-fade when the path changes, and only then',()=>{
+ assert.equal(fadesBetween({pathname:'/projects'},{pathname:'/blog'}),true);
+ assert.equal(fadesBetween({pathname:'/blog'},{pathname:'/blog/7'}),true);
+ assert.equal(fadesBetween({pathname:'/'},{pathname:'/',hash:'#contact'}),false,'a link within the page glides instead');
+ assert.equal(fadesBetween({pathname:'/projects',search:''},{pathname:'/projects',search:'?category=web-design'}),false,'switching a Work category keeps the page');
+ const main=readFileSync(new URL('main.jsx',SRC),'utf8');
+ assert.match(main,/<TransitionRouter>/);assert.doesNotMatch(main,/<BrowserRouter/);
+ const router=readFileSync(new URL('components/TransitionRouter.jsx',SRC),'utf8');
+ assert.match(router,/startViewTransition/,'cross-fade with the View Transitions API: an opacity fade would cut the glass off from the background it blurs');
+ assert.match(router,/prefers-reduced-motion: reduce/,'reduced motion keeps the instant swap');
+ assert.match(readFileSync(new URL('glass.css',SRC),'utf8'),/::view-transition-old\(root\)[^{]*\{[^}]*animation-duration:var\(--motion-base\);animation-timing-function:var\(--ease-out\)/);
+});
+test('one self-hosted font, the same on every device',()=>{
+ const css=readFileSync(new URL('index.css',SRC),'utf8');
+ const faces=[...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m=>m[1]);
+ assert.ok(faces.length>0,'serve the font from the site: Trebuchet MS and Georgia are missing on Android and Linux');
+ for(const face of faces){
+  assert.match(face,/font-family:'Ubuntu Sans'/);
+  assert.match(face,/font-display:swap/,'show the fallback while the font loads, never blank text');
+  assert.match(face,/unicode-range:/,'a subset is only downloaded when the page uses it');
+  const file=/url\('\.\/assets\/fonts\/([^']+\.woff2)'\)/.exec(face)?.[1];
+  assert.ok(file&&existsSync(new URL('assets/fonts/'+file,SRC)),`${file} should ship in src/assets/fonts`);
+ }
+ assert.ok(existsSync(new URL('assets/fonts/UBUNTU-FONT-LICENCE.txt',SRC)),'the Ubuntu Font Licence travels with the font');
+ const families=stylesheets().flatMap(([,rules])=>rules.filter(([s])=>!/@font-face$/.test(s)).flatMap(([s,b])=>[...b.matchAll(/font-family:([^;]+)/g)].map(m=>[s,m[1].trim()])));
+ assert.deepEqual(families.map(([s])=>s),['body'],'only body sets a family; articles and overviews use it too');
+ assert.match(families[0][1],/^'Ubuntu Sans',/);
+ assert.match(readFileSync(new URL('../index.html',SRC),'utf8'),/<link rel="preload" href="\/src\/assets\/fonts\/ubuntu-sans-latin-wght-normal\.woff2" as="font" type="font\/woff2" crossorigin>/,'preload the Latin file so the swap happens early');
 });

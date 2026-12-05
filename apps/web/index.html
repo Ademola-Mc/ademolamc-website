@@ -4,6 +4,8 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Ademola McOyett — Cybersecurity &amp; creative technology</title>
+		<!-- The site's font (src/index.css): fetched at once rather than after the stylesheet, so text swaps to it early. -->
+		<link rel="preload" href="/src/assets/fonts/ubuntu-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 		<!-- Link previews (LinkedIn, Slack, WhatsApp, X) read these as served, since those crawlers do not run
 		     JavaScript. The app removes them as it starts (src/main.jsx) and PageMeta adds each page's own;
 		     src/lib/site.js holds the same values, and tests/core.test.mjs keeps the two in step. -->

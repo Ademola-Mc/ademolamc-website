@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import TransitionRouter from '@/components/TransitionRouter';
 import App from '@/App';
 import '@/index.css';
 import '@/glass.css';
@@ -13,10 +13,10 @@ document.querySelectorAll('head [data-static]').forEach(tag => tag.remove());
 startGlass();
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <TransitionRouter>
       <AuthModalProvider>
         <App />
       </AuthModalProvider>
-    </BrowserRouter>
+    </TransitionRouter>
   </React.StrictMode>
 );
