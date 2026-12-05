@@ -109,3 +109,8 @@ test('stopping the glass light removes its listeners and resets the surface',()=
  for(const key of ['doc:pointermove','root:pointerleave','win:scroll'])assert.equal(page.listeners.get(key).length,0);
  assert.deepEqual(page.card.props,{});
 });
+test('the refraction filter ships in the page shell',()=>{
+ const html=readFileSync(new URL('../apps/web/index.html',import.meta.url),'utf8');
+ assert.match(html,/<filter id="glass-refract"/);
+ assert.match(html,/<feDisplacementMap [^>]*scale="18"/);
+});
