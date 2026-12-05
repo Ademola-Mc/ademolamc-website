@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {createQueryCache} from '../apps/web/src/lib/queryCache.js';
 import {safeExternalUrl,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/content.js';
 import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
 import {GLASS_SURFACES,glintPosition,startGlass} from '../apps/web/src/lib/glass.js';
 import {captureStill} from '../apps/web/src/lib/backgroundStill.js';
 import {frontIndex,ringAngle,shortestTurn,swipeDirection} from '../apps/web/src/lib/carousel.js';
 import {copyText} from '../apps/web/src/lib/clipboard.js';
+import {HOME_DESCRIPTION,HOME_TITLE,SHARE_IMAGE} from '../apps/web/src/lib/site.js';
 test('pausing captures a still of the background, or nothing when the browser cannot',async()=>{
  const urls={createObjectURL:blob=>`blob:${blob.type}`};
  const canvas=result=>({toBlob(done,type,quality){if(result instanceof Error)throw result;this.asked=[type,quality];done(result);}});
@@ -158,4 +159,58 @@ test('the static background is a still of the ASCII shader, light enough to load
   assert.equal(file.toString('latin1',8,12),'WEBP',`${still} should be a WebP`);
   assert.ok(file.length<=150*1024,`${still} is ${Math.round(file.length/1024)} KB; keep it under 150 KB`);
  }
+});
+const SRC=new URL('../apps/web/src/',import.meta.url);
+const sourceFiles=(dir=SRC)=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?sourceFiles(new URL(entry.name+'/',dir)):/\.(css|jsx?|tsx?)$/.test(entry.name)?[new URL(entry.name,dir)]:[]);
+// Width and height from a JPEG's start-of-frame marker.
+const jpegSize=data=>{
+ for(let at=2;at<data.length;){
+  const marker=data[at+1],length=data.readUInt16BE(at+2);
+  if(marker>=0xc0&&marker<=0xcf&&![0xc4,0xc8,0xcc].includes(marker))return [data.readUInt16BE(at+7),data.readUInt16BE(at+5)];
+  at+=2+length;
+ }
+ return null;
+};
+test('shared links get a title, summary and picture without running JavaScript',()=>{
+ // LinkedIn, Slack, WhatsApp and X read index.html as served; React Helmet's tags arrive too late for them.
+ const html=readFileSync(new URL('../apps/web/index.html',import.meta.url),'utf8');
+ const decode=text=>text.replace(/&amp;/g,'&');
+ const meta=key=>{const found=html.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)"[^>]*>`));return found&&{content:decode(found[1]),static:/data-static/.test(found[0])};};
+ assert.equal(decode(html.match(/<title>([^<]*)<\/title>/)[1]),HOME_TITLE);
+ const expected={description:HOME_DESCRIPTION,'og:title':HOME_TITLE,'og:description':HOME_DESCRIPTION,'og:image':SHARE_IMAGE.url,'og:image:width':String(SHARE_IMAGE.width),'og:image:height':String(SHARE_IMAGE.height),'og:image:alt':SHARE_IMAGE.alt,'twitter:card':'summary_large_image'};
+ for(const [key,content] of Object.entries(expected)){
+  assert.equal(meta(key)?.content,content,`index.html ${key}`);
+  assert.ok(meta(key).static,`${key} needs data-static, so the app can swap it for the page's own tags`);
+ }
+ // No static og:url or canonical: on a deep link they would point crawlers that skip JavaScript at the home page.
+ assert.doesNotMatch(html,/og:url|rel="canonical"/);
+ assert.doesNotMatch(html,/generator|horizons/i);
+ const main=readFileSync(new URL('main.jsx',SRC),'utf8');
+ assert.match(main,/\[data-static\]/,'main.jsx should remove the static tags before Helmet adds the page’s own');
+ const image=readFileSync(new URL('../apps/web/public/og-image.jpg',import.meta.url));
+ assert.equal(image.readUInt16BE(0),0xffd8,'og-image.jpg should be a JPEG');
+ assert.deepEqual(jpegSize(image),[SHARE_IMAGE.width,SHARE_IMAGE.height]);
+ assert.ok(image.length<=300*1024,`og-image.jpg is ${Math.round(image.length/1024)} KB; keep it under 300 KB`);
+ assert.doesNotMatch(readFileSync(new URL('components/PageMeta.jsx',SRC),'utf8'),/horizons/i);
+});
+test('the skip link is the first stop for keyboard users',()=>{
+ const layout=readFileSync(new URL('components/layout/MainLayout.jsx',SRC),'utf8');
+ assert.ok(layout.indexOf('skip-link')>-1&&layout.indexOf('skip-link')<layout.indexOf('<ShaderBackground'),'render the skip link before the background and its pause button');
+});
+test('hovering a glass button keeps its glass',()=>{
+ // A `background:` shorthand in a hover rule also clears the gradient layers, leaving the button flat.
+ const controls=/\.(button-primary|button-secondary|menu-toggle|skill-step|contact-copy)|\.portrait-caption a/;
+ for(const name of ['index.css','glass.css']){
+  const css=readFileSync(new URL(name,SRC),'utf8');
+  for(const [,selectors,body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+   if(!/:hover/.test(selectors)||!controls.test(selectors))continue;
+   assert.equal(name,'glass.css',`index.css still styles a glass button's hover: ${selectors.trim()}`);
+   assert.doesNotMatch(body,/(^|;)\s*background\s*:/,`${selectors.trim()} should change background-color, not the background shorthand`);
+  }
+ }
+});
+test('no colour from the old purple theme is left',()=>{
+ const legacy=/purple|#(?:7431c4|6426af|9054da|77658f|2c203f|8c6ab2|e1ceff|191522|181420|332345|e8d8ff|9c7cbd|e6d7ff)\b/i;
+ const found=sourceFiles().filter(file=>legacy.test(readFileSync(file,'utf8'))).map(file=>file.pathname.split('/src/')[1]);
+ assert.deepEqual(found,[]);
 });

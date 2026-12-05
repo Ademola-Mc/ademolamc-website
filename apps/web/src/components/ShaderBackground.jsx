@@ -87,7 +87,7 @@ export default function ShaderBackground() {
     {active && still && <div className="shader-background shader-still" aria-hidden="true"><img src={still} alt="" /></div>}
     {active && visible && !paused && <LiveShader layer={layer} onReady={shaderReady} onShown={shaderShown} onFailure={fail} />}
     {active && ready && <button type="button" className="shader-motion-toggle" aria-pressed={paused} onClick={toggle}>
-      {/* Phones show only the icon, so the fixed button covers less of the page; the label stays for screen readers. */}
+      {/* An icon button; the label shows as a tooltip on hover and focus (glass.css) and names it for screen readers. */}
       <svg className="shader-motion-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         {paused ? <path d="M5 2.5v11l8.5-5.5z" /> : <path d="M4 3h3v10H4zm5 0h3v10H9z" />}
       </svg>

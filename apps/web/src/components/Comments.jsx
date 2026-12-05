@@ -93,7 +93,7 @@ const Comments = ({
   };
   return <div className="mt-8 pt-8 border-t border-white/10">
       <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-        <MessageSquare className="mr-3 h-6 w-6 text-purple-400" />
+        <MessageSquare className="mr-3 h-6 w-6 text-primary" />
         Comments ({comments.length})
       </h2>
       {user ? <><button className="text-link mb-4" onClick={async () => {
@@ -109,22 +109,22 @@ const Comments = ({
       }}>Sign out</button><form onSubmit={handleSubmitComment} className="mb-8">
           <label htmlFor="comment-body" className="block mb-2">Your comment</label>
           <Textarea id="comment-body" maxLength={5000} value={newComment} onChange={e => setNewComment(e.target.value)} placeholder="Write a comment..." className="bg-gray-800 border-gray-700 text-white" />
-          <Button type="submit" disabled={submitting || !newComment.trim()} className="mt-4 bg-purple-600 hover:bg-purple-700">
+          <Button type="submit" disabled={submitting || !newComment.trim()} className="mt-4">
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Post Comment
           </Button>
         </form></> : <div className="text-center p-6 bg-gray-900/50 rounded-lg mb-8">
           <p className="text-gray-400">Want to join the conversation?</p>
-          <Button onClick={onOpen} variant="link" className="text-purple-400 text-lg">
+          <Button onClick={onOpen} variant="link" className="text-primary text-lg">
             Log in to post a comment
           </Button>
         </div>}
       {loading ? <div className="flex justify-center items-center h-24" role="status" aria-label="Loading comments">
-          <Loader2 className="h-8 w-8 text-purple-500 animate-spin" />
+          <Loader2 className="h-8 w-8 text-primary animate-spin" />
         </div> : error ? <div role="alert"><p>{error}</p><button className="button-secondary" onClick={fetchComments}>Try again</button></div> : comments.length === 0 ? <p className="text-center text-gray-400">No comments yet. Be the first to share your thoughts.</p> : <div className="space-y-6">
           {comments.map(comment => <div key={comment.id} className="flex items-start space-x-4">
               <div className="flex-shrink-0">
-                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center font-bold text-white">
+                <div className="comment-avatar h-10 w-10 rounded-full flex items-center justify-center font-bold">
                   {displayName(comment)[0].toUpperCase()}
                 </div>
               </div>
