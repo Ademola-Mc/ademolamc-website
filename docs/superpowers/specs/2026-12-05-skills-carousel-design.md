@@ -1,7 +1,7 @@
 # Skills carousel: design
 
 Date: 2026-12-05
-Status: approved in brainstorming, ready for an implementation plan
+Status: implemented on branch `skills-carousel`; see "Outcome" at the end
 
 ## Goal
 
@@ -59,15 +59,18 @@ were rejected:
   page (vertical scrolling must keep working: `touch-action: pan-y` on the stage). Buttons and dots
   work as on desktop.
 - **Keyboard:** the buttons and dots are `<button>` elements. Left and Right arrow keys turn the
-  ring while focus is inside the carousel. When a panel's link receives focus, that panel turns to
+  ring while focus is inside the carousel; from a panel's link they move focus to the next panel's
+  link instead of turning the ring under it. When a panel's link receives focus, that panel turns to
   the front, so focus never sits on a hidden panel. Automatic turning stops while focus is inside
   the carousel.
 - **Screen readers:** the stage is a region labelled "Skills" (`aria-roledescription` is not used).
   The panels are a list (`ul`/`li`) read in order; panels that are not in front are not hidden from
   assistive technology. Each dot is labelled "Show <skill name>" and marks the front panel with
   `aria-current="true"`. Nothing is announced while it turns (no live region).
-- **Reduced motion** (`prefers-reduced-motion: reduce`): no automatic turning; buttons, dots and
-  swipes switch panels with a short cross-fade (opacity, 0.2s) instead of the spin.
+- **Reduced motion** (`prefers-reduced-motion: reduce`): no automatic turning and no side slivers;
+  buttons, dots and swipes switch panels at once, without the spin. (A 0.2s cross-fade was planned,
+  but the site-wide rule in `index.css` makes every transition instant under reduced motion, and the
+  carousel follows it.)
 - **Forced colours:** panels keep the system border from the existing `forced-colors` rule.
 
 ## 3. Code layout
@@ -93,7 +96,7 @@ which case it is removed.
   - desktop: hovering turns the ring every 2.5s; leaving stops it; buttons, dots, arrow keys, and
     tabbing to a hidden panel's link brings it to the front;
   - phone view (375px): swipe turns it, vertical scroll still works, no automatic turning;
-  - reduced motion: no automatic turning, cross-fade on change;
+  - reduced motion: no automatic turning, instant change;
   - the blur check from section 1.
 - **Contrast:** `node tools/glass-check.mjs` on `/`, desktop and `--phone`: 0 lines below the
   minimum. The checker skips text that is covered or turned away, because it only measures text
@@ -103,3 +106,22 @@ which case it is removed.
 
 - Other sections, the skills' wording, and the project pages.
 - Deploying (merge, push, here.now and Hostinger are asked separately).
+
+## Outcome
+
+- **Ring:** radius 225px, perspective 1100px, panels 300×400 (radius 195px, panels 260×360 on
+  phones). The side slivers are about 43px wide and sit 18px clear of the front panel; no tuning
+  was needed.
+- **Blur in 3D:** kept. Chrome keeps `backdrop-filter` on panels inside the `preserve-3d` ring
+  (checked by turning it off on the front panel: the background digits turned sharp), so the
+  no-blur fallback was not needed.
+- **Contrast** (`tools/glass-check.mjs` on `/`): 0 lines below the minimum on desktop and phones.
+  Lowest carousel line: 8.91 on desktop ("Explore related work →" with the glint behind it), 7.98
+  on phones (a description). Text on the hidden panels is skipped, as planned.
+- **Checked in the preview:** the first turn 1.0s after the pointer arrives and the next at 3.5s,
+  stopping when it leaves; buttons; dots taking the short way round; arrow keys on the dots and on
+  the links; tabbing to a hidden panel's link; on a 375px phone, swipes both ways, a vertical move
+  ignored, no turning on touch, and no horizontal scroll. Reduced motion was checked in Chrome with
+  the media feature emulated: no turning on hover, an instant switch, no slivers.
+- **Fixed during the checks:** the arrow keys used to turn the ring away from a focused link; from a
+  link they now move focus to the next panel's link.
