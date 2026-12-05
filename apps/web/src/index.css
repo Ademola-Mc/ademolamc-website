@@ -119,8 +119,7 @@
 .capability {padding:1.5rem 0;border-top:1px solid var(--line);}.capability p{color:var(--quiet);margin:1rem 0;}
 .contact-section {background:#181420;border-block:1px solid var(--line);}
 .contact-layout {display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:center;}
-.contact-layout h2 {margin-bottom:1.5rem;}.contact-details {display:flex;flex-direction:column;align-items:start;gap:1rem;}
-.contact-details>a {min-height:44px;display:flex;gap:1rem;align-items:center;}.contact-email {font-size:clamp(1.05rem,2vw,1.6rem);color:var(--brand);overflow-wrap:anywhere;}
+.contact-layout h2 {margin-bottom:1.5rem;}.contact-details {display:flex;flex-direction:column;align-items:stretch;}
 .reading-page {max-width:800px;}.article-body {font-family:Georgia,'Times New Roman',serif;font-size:1.12rem;line-height:1.85;color:#d5d8e2;overflow-wrap:anywhere;}
 .article-body p {margin-bottom:1.4rem;}.article-body ul {list-style:disc;padding-left:1.5rem;margin:1.5rem 0;}.article-body li {padding-left:.3rem;margin-bottom:.7rem;}
 .article-body h2 {font-family:'Trebuchet MS',Arial,sans-serif;margin:2rem 0 1rem;font-size:1.65rem;}

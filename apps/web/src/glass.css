@@ -90,7 +90,7 @@ body {isolation:isolate;}
 /* Buttons and pills: the same glass at small scale. No backdrop of their own (a backdrop inside a
    glass surface cannot see the page), and the rim is made of inset light because some buttons are
    absolutely positioned and cannot host a positioned pseudo-element. */
-.button-primary,.button-secondary,.menu-toggle,.skill-step,.portrait-caption a,.filter-row button,.auth-modes button,.ui-button:not([data-variant="link"]):not([data-variant="ghost"]) {
+.button-primary,.button-secondary,.menu-toggle,.skill-step,.contact-copy,.portrait-caption a,.filter-row button,.auth-modes button,.ui-button:not([data-variant="link"]):not([data-variant="ghost"]) {
   border-radius:999px;border:1px solid rgba(255,255,255,.14);
   background:linear-gradient(118deg,rgba(255,255,255,.2),transparent 42%),linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 50%,rgba(255,255,255,.08)),rgba(12,18,22,.3);
   color:var(--ink);
@@ -104,7 +104,7 @@ body {isolation:isolate;}
 }
 .button-primary,.button-secondary {padding:.85rem 1.4rem;min-height:50px;}
 .menu-toggle,.portrait-caption a {text-shadow:none;}
-.button-primary:active,.button-secondary:active,.menu-toggle:active,.skill-step:active {transform:translateY(1px);}
+.button-primary:active,.button-secondary:active,.menu-toggle:active,.skill-step:active,.contact-copy:active {transform:translateY(1px);}
 .category-nav {border-bottom-color:#ffffff22;gap:.7rem;}
 .category-nav a {border-radius:999px;border-color:#ffffff26;background:#ffffff07;color:#d3dade;}
 .category-nav a[aria-current],.filter-row button[aria-pressed="true"],.auth-modes button[aria-pressed="true"] {background:linear-gradient(145deg,#39ff142e,#1c800a1c);border-color:#39ff1499;color:#39ff14;box-shadow:inset 0 1px 1px #39ff1466,0 4px 12px #0003;}
@@ -119,7 +119,7 @@ body {isolation:isolate;}
 @media(hover:hover) {
   .project-card:hover {transform:translateY(-4px);box-shadow:var(--glass-depth),0 24px 48px rgba(0,0,0,.35);}
   .project-card:hover::before {opacity:1;}
-  .button-primary:hover,.button-secondary:hover,.menu-toggle:hover,.skill-step:hover,.portrait-caption a:hover {background-color:rgba(60,74,82,.45);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.3),0 6px 20px rgba(0,0,0,.4);}
+  .button-primary:hover,.button-secondary:hover,.menu-toggle:hover,.skill-step:hover,.contact-copy:hover,.portrait-caption a:hover {background-color:rgba(60,74,82,.45);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.3),0 6px 20px rgba(0,0,0,.4);}
 }
 @media(max-width:1023px) {.hero{gap:2.5rem;}.hero-portrait{transform:none;}}
 /* Phones: no blur on the cards (re-blurring the moving shader behind every card would make scrolling
@@ -128,7 +128,7 @@ body {isolation:isolate;}
   .hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details {backdrop-filter:none;--glass-tint:rgba(12,18,22,.55);}
   .capability,.project-overview,.case-study,.article-list article,.contact-details,.education-item {padding:1.4rem;}
   .hero-portrait {border-radius:28px 28px 48px 28px;}
-  .contact-details {width:100%;min-width:0;}.contact-details>a{max-width:100%;}
+  .contact-details {width:100%;min-width:0;}
 }
 @supports not ((backdrop-filter:blur(1px))) {
   .site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.auth-dialog,.article-list article,.education-item,.contact-details {--glass-tint:rgba(30,38,43,.96);}
@@ -188,3 +188,30 @@ body:has(.shader-motion-toggle) .site-footer {padding-bottom:5rem;}
 /* Reduced motion: no slivers. The site-wide rule in index.css already makes every transition
    instant, so the ring switches panels without the spin. */
 @media(prefers-reduced-motion:reduce) {.skill-panel[data-place="side"] {opacity:0;}}
+/* Contact card (src/components/sections/Contact.jsx): a status pill and one action row per way to
+   connect. Design: docs/superpowers/specs/2026-12-05-contact-card-design.md */
+.contact-status {align-self:start;display:inline-flex;align-items:center;gap:.6rem;margin:0 0 .75rem .75rem;padding:.35rem .85rem;border-radius:999px;border:1px solid rgba(57,255,20,.35);background:rgba(57,255,20,.08);color:var(--brand);font-size:.82rem;font-weight:600;}
+.contact-status-dot {position:relative;width:8px;height:8px;border-radius:50%;background:var(--brand);}
+.contact-status-dot::after {content:"";position:absolute;inset:0;border-radius:50%;background:var(--brand);animation:contact-pulse 2s ease-out infinite;}
+@keyframes contact-pulse {from {transform:scale(1);opacity:.7;} to {transform:scale(3);opacity:0;}}
+.contact-row {display:flex;align-items:center;gap:.5rem;}
+.contact-row+.contact-row {border-top:1px solid rgba(255,255,255,.1);}
+.contact-link {flex:1;min-width:0;min-height:64px;display:flex;align-items:center;gap:1rem;margin:.3rem 0;padding:.6rem .75rem;border-radius:16px;color:var(--ink);text-decoration:none;transition:background-color .2s;}
+.contact-icon {flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:color .2s,border-color .2s,box-shadow .2s;}
+.contact-icon svg {width:20px;height:20px;}
+.contact-text {flex:1;min-width:0;display:flex;flex-direction:column;}
+.contact-label {font-size:.78rem;color:var(--quiet);}
+.contact-value {font-size:1.05rem;font-weight:600;overflow-wrap:anywhere;}
+.contact-email {color:var(--brand);}
+.contact-arrow {flex:none;width:20px;height:20px;color:var(--quiet);transition:transform .2s,color .2s;}
+.contact-copy {flex:none;min-height:44px;display:inline-flex;align-items:center;gap:.4rem;padding:0 .9rem;font-size:.85rem;}
+.contact-copy svg {width:16px;height:16px;}
+.contact-link:focus-visible {background-color:rgba(255,255,255,.06);}
+.contact-link:focus-visible .contact-icon {color:var(--brand);border-color:rgba(57,255,20,.6);}
+@media(hover:hover) {
+  .contact-link:hover {background-color:rgba(255,255,255,.06);}
+  .contact-link:hover .contact-icon {color:var(--brand);border-color:rgba(57,255,20,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 18px rgba(57,255,20,.35);}
+  .contact-link:hover .contact-arrow {color:var(--brand);transform:translateX(3px);}
+  .contact-link:hover .contact-arrow-out {transform:translate(3px,-3px);}
+}
+@media(forced-colors:active) {.contact-icon,.contact-status {border-color:ButtonText;box-shadow:none;}}
