@@ -39,7 +39,7 @@ body {isolation:isolate;}
   isolation:isolate;border:0;border-radius:24px;
   background:var(--glass-fill),var(--glass-tint);
   box-shadow:var(--glass-depth);
-  backdrop-filter:var(--glass-backdrop);-webkit-backdrop-filter:var(--glass-backdrop);
+  backdrop-filter:var(--glass-backdrop);
   transition:--mx .25s ease-out,--my .25s ease-out;
 }
 /* Content surfaces carry the rim (::before) and the sheen (::after). The header and the dialog are
@@ -47,12 +47,12 @@ body {isolation:isolate;}
 :is(.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details) {position:relative;}
 :is(.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details)::before {
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;opacity:.85;transition:opacity .2s;
-  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.95),transparent 42%),var(--glass-rim);
+  background:radial-gradient(circle 130px at var(--mx) var(--my),rgba(255,255,255,.95),transparent),var(--glass-rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
 }
 :is(.site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details)::after {
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.2),transparent 45%),var(--glass-sheen);
+  background:radial-gradient(circle 170px at var(--mx) var(--my),rgba(255,255,255,.2),transparent),var(--glass-sheen);
 }
 /* The header spans the page: a hairline below it instead of a rim, and more tint for the text under it. */
 .site-header {
@@ -65,11 +65,11 @@ body {isolation:isolate;}
   --glass-tint:rgba(20,27,31,.94);
   border:1px solid transparent;
   background:
-    radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.12),transparent 45%) padding-box,
+    radial-gradient(circle 170px at var(--mx) var(--my),rgba(255,255,255,.12),transparent) padding-box,
     var(--glass-sheen) padding-box,
     var(--glass-fill) padding-box,
     linear-gradient(var(--glass-tint),var(--glass-tint)) padding-box,
-    radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.95),transparent 42%) border-box,
+    radial-gradient(circle 130px at var(--mx) var(--my),rgba(255,255,255,.95),transparent) border-box,
     var(--glass-rim) border-box;
 }
 .hero-portrait {border-radius:32px 32px 64px 32px;padding:10px;transform:rotate(1.5deg);}
@@ -124,7 +124,7 @@ body {isolation:isolate;}
 @media(max-width:1023px) {.hero{gap:2.5rem;}.hero-portrait{transform:none;}}
 /* Phones: no shader behind, so no blur (smooth scrolling); a little more tint makes up for it. */
 @media(max-width:639px) {
-  .hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details {backdrop-filter:none;-webkit-backdrop-filter:none;--glass-tint:rgba(12,18,22,.55);}
+  .hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details {backdrop-filter:none;--glass-tint:rgba(12,18,22,.55);}
   .capability,.project-overview,.case-study,.article-list article,.contact-details,.education-item {padding:1.4rem;}
   .hero-portrait {border-radius:28px 28px 48px 28px;}
   .contact-details {width:100%;min-width:0;}.contact-details>a{max-width:100%;}
@@ -134,11 +134,11 @@ body {isolation:isolate;}
 @media(min-width:640px) and (prefers-reduced-transparency:no-preference) {
   .glass-refract :is(.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details) {backdrop-filter:url(#glass-refract) var(--glass-backdrop);}
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+@supports not ((backdrop-filter:blur(1px))) {
   .site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.auth-dialog,.article-list article,.education-item,.contact-details {--glass-tint:rgba(30,38,43,.96);}
 }
 @media(prefers-reduced-transparency:reduce) {
-  .site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.auth-dialog,.article-list article,.education-item,.contact-details {backdrop-filter:none;-webkit-backdrop-filter:none;--glass-tint:#252e33;}
+  .site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.auth-dialog,.article-list article,.education-item,.contact-details {backdrop-filter:none;--glass-tint:#252e33;}
   :is(.site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details)::after {display:none;}
   .contact-section {background:#252e33;}
 }

@@ -121,3 +121,8 @@ test('the glass surfaces in the stylesheet and the pointer script match',()=>{
  const selectors=rule[1].split(',').map(s=>s.trim().replace(/\s+/g,' '));
  assert.deepEqual([...selectors].sort(),[...GLASS_SURFACES].sort());
 });
+test('glass.css leaves backdrop-filter prefixes to the build',()=>{
+ // The minifier treats a hand-written -webkit- twin of a var() backdrop as a duplicate and drops the standard one.
+ const css=readFileSync(new URL('../apps/web/src/glass.css',import.meta.url),'utf8');
+ assert.doesNotMatch(css,/-webkit-backdrop-filter/);
+});

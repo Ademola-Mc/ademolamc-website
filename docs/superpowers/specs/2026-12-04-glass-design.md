@@ -106,8 +106,8 @@ Behaviour of `startGlass()`:
   the glint glides back to rest instead of jumping.
 
 CSS use: both the sheen and the rim add a layer
-`radial-gradient(circle at var(--mx) var(--my), …, transparent ~42–45%)` on top of their fixed
-gradient. The sheen's layer is `rgba(255,255,255,.2)`; the rim's is `rgba(255,255,255,.95)`.
+`radial-gradient(circle <size> at var(--mx) var(--my), …, transparent)` on top of their fixed
+gradient. The sizes are fixed (sheen 170px, rim 130px) so the glint looks the same on small and large panels; a percentage stop would spread it across a large card until it disappears. The sheen's layer is `rgba(255,255,255,.2)`; the rim's is `rgba(255,255,255,.95)`.
 
 ### Refraction
 
