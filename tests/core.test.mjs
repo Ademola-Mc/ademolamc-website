@@ -5,7 +5,7 @@ import {safeExternalUrl,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/c
 import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
 import {readFileSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
-import {glintPosition,startGlass} from '../apps/web/src/lib/glass.js';
+import {GLASS_SURFACES,glintPosition,startGlass} from '../apps/web/src/lib/glass.js';
 test('cache deduplicates concurrent loads and isolates categories',async()=>{
  const cache=createQueryCache();let count=0;
  const load=async()=>{count++;return ['project'];};
@@ -113,4 +113,11 @@ test('the refraction filter ships in the page shell',()=>{
  const html=readFileSync(new URL('../apps/web/index.html',import.meta.url),'utf8');
  assert.match(html,/<filter id="glass-refract"/);
  assert.match(html,/<feDisplacementMap [^>]*scale="18"/);
+});
+test('the glass surfaces in the stylesheet and the pointer script match',()=>{
+ const css=readFileSync(new URL('../apps/web/src/glass.css',import.meta.url),'utf8');
+ const rule=css.match(/\/\* glass surfaces \*\/\s*([^{]+)\{/);
+ assert.ok(rule,'glass.css needs one rule after a /* glass surfaces */ comment');
+ const selectors=rule[1].split(',').map(s=>s.trim().replace(/\s+/g,' '));
+ assert.deepEqual([...selectors].sort(),[...GLASS_SURFACES].sort());
 });
