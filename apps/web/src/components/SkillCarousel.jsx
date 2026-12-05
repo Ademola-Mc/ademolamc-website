@@ -52,8 +52,14 @@ export default function SkillCarousel({ skills }) {
   const step = delta => setTurn(value => value + delta);
   const goTo = target => setTurn(value => shortestTurn(value, target, count));
   const onKeyDown = event => {
-    if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
+    const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    // From a panel's link, move focus to the next panel's link (its onFocus turns the ring), so
+    // focus never stays on a panel that has turned away.
+    const links = event.target.closest('.skill-panel') && event.currentTarget.querySelectorAll('.skill-panel .text-link');
+    if (links) links[frontIndex(front + delta, count)].focus();
+    else step(delta);
   };
   // Mouse clicks also focus buttons; only keyboard focus (:focus-visible) stops the turning.
   const onFocus = event => setKeyboardFocus(event.target.matches(':focus-visible'));
