@@ -1,4 +1,5 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { captureStill } from '@/lib/backgroundStill';
 const BinaryRays2 = lazy(() => import('@/components/shaders/BinaryRays2.tsx'));
 class BackgroundBoundary extends React.Component {
   state = { failed: false };
@@ -19,8 +20,11 @@ export default function ShaderBackground() {
   const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(true);
   const [paused, setPaused] = useState(false);
+  const [still, setStill] = useState(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const layer = useRef(null);
+  const capturing = useRef(false);
   useEffect(() => {
     const motion = window.matchMedia(REDUCED_MOTION);
     const wide = window.matchMedia(WIDE_SCREEN);
@@ -53,14 +57,28 @@ export default function ShaderBackground() {
       window.clearTimeout(timer);
     };
   }, [allowed, started]);
+  // Free the previous still whenever it is replaced or the background goes away.
+  useEffect(() => () => { if (still) URL.revokeObjectURL(still); }, [still]);
   const fail = () => setFailed(true);
+  // Pausing freezes the ASCII where it is: the current frame becomes a still and the shader stops.
+  const toggle = async () => {
+    if (paused) { setPaused(false); return; }
+    if (capturing.current) return;
+    capturing.current = true;
+    setStill(await captureStill(layer.current?.querySelector('canvas')));
+    capturing.current = false;
+    setPaused(true);
+  };
+  // On resume the still stays underneath until the shader draws again, so there is no flash.
+  const shaderReady = () => { setReady(true); if (!paused) setStill(null); };
   const active = allowed && started && !failed;
   return <>
-    {active && visible && !paused && <div className="shader-background" aria-hidden="true">
+    {active && still && <div className="shader-background shader-still" aria-hidden="true"><img src={still} alt="" /></div>}
+    {active && visible && !paused && <div ref={layer} className="shader-background" aria-hidden="true">
       <BackgroundBoundary onFailure={fail}><Suspense fallback={null}>
-        <BinaryRays2 onReady={() => setReady(true)} onUnavailable={fail} />
+        <BinaryRays2 onReady={shaderReady} onUnavailable={fail} />
       </Suspense></BackgroundBoundary>
     </div>}
-    {active && ready && <button type="button" className="shader-motion-toggle" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? 'Resume background' : 'Pause background'}</button>}
+    {active && ready && <button type="button" className="shader-motion-toggle" aria-pressed={paused} onClick={toggle}>{paused ? 'Resume background' : 'Pause background'}</button>}
   </>;
 }

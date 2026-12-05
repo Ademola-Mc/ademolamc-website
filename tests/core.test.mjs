@@ -6,6 +6,17 @@ import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
 import {readFileSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
 import {GLASS_SURFACES,glintPosition,startGlass} from '../apps/web/src/lib/glass.js';
+import {captureStill} from '../apps/web/src/lib/backgroundStill.js';
+test('pausing captures a still of the background, or nothing when the browser cannot',async()=>{
+ const urls={createObjectURL:blob=>`blob:${blob.type}`};
+ const canvas=result=>({toBlob(done,type,quality){if(result instanceof Error)throw result;this.asked=[type,quality];done(result);}});
+ const working=canvas({type:'image/webp'});
+ assert.equal(await captureStill(working,urls),'blob:image/webp');
+ assert.deepEqual(working.asked,['image/webp',0.9]);
+ assert.equal(await captureStill(canvas(null),urls),null);
+ assert.equal(await captureStill(canvas(new Error('SecurityError')),urls),null);
+ assert.equal(await captureStill(null,urls),null);
+});
 test('cache deduplicates concurrent loads and isolates categories',async()=>{
  const cache=createQueryCache();let count=0;
  const load=async()=>{count++;return ['project'];};
@@ -113,7 +124,7 @@ test('the glass surfaces in the stylesheet and the pointer script match',()=>{
  assert.deepEqual([...selectors].sort(),[...GLASS_SURFACES].sort());
 });
 test('glass.css leaves backdrop-filter prefixes to the build',()=>{
- // The minifier treats a hand-written -webkit- twin of a var() backdrop as a duplicate and drops the standard one.
+ // A hand-written -webkit- copy after backdrop-filter makes the minifier (LightningCSS) keep only the prefixed one.
  const css=readFileSync(new URL('../apps/web/src/glass.css',import.meta.url),'utf8');
  assert.doesNotMatch(css,/-webkit-backdrop-filter/);
 });

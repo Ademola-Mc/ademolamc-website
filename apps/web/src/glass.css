@@ -146,6 +146,8 @@ body {isolation:isolate;}
 
 /* Shader 4754735: static body facets remain underneath as a GPU fallback. */
 .shader-background {position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;}
+/* The frozen frame shown while the background is paused (src/lib/backgroundStill.js). */
+.shader-still img {display:block;width:100%;height:100%;object-fit:cover;}
 /* Light enough for the glass to catch colour; the panels' own tint keeps text readable. */
 .shader-background::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,15,18,.55),rgba(9,15,18,.25));}
 /* Leave room so the fixed toggle never covers the footer text. */
