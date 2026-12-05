@@ -185,9 +185,6 @@ body:has(.shader-motion-toggle) .site-footer {padding-bottom:5rem;}
 .skill-dot::before {content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .2s,transform .2s;}
 .skill-dot[aria-current="true"]::before {background:var(--brand);transform:scale(1.2);}
 @media(max-width:639px) {.skill-carousel {--skill-w:260px;--skill-h:360px;--skill-radius:195px;}}
-/* Reduced motion: the ring jumps and the new front panel fades in, with no spin and no slivers. */
-@media(prefers-reduced-motion:reduce) {
-  .skill-ring {transition:none;}
-  .skill-ring>.skill-panel {transition:opacity .2s;}
-  .skill-panel[data-place="side"] {opacity:0;}
-}
+/* Reduced motion: no slivers. The site-wide rule in index.css already makes every transition
+   instant, so the ring switches panels without the spin. */
+@media(prefers-reduced-motion:reduce) {.skill-panel[data-place="side"] {opacity:0;}}
