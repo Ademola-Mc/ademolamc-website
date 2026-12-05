@@ -13,11 +13,11 @@
   --ink:#f1f5f6; --quiet:#c0c8cc; --brand:#39ff14;
   --surface:#282e32; --line:rgba(218,231,237,.22);
   /* Material layers, tuned in one place. The tint keeps text readable (checked by tools/glass-check.mjs). */
-  --glass-tint:rgba(12,18,22,.38);
+  --glass-tint:rgba(12,18,22,.44);
   --glass-fill:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07));
   --glass-backdrop:blur(10px) saturate(1.6) brightness(1.05);
   --glass-rim:linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,.08) 30%,rgba(255,255,255,.04) 65%,rgba(255,255,255,.4));
-  --glass-sheen:linear-gradient(118deg,rgba(255,255,255,.2),transparent 32%);
+  --glass-sheen:linear-gradient(118deg,rgba(255,255,255,.2),transparent 100px);
   --glass-depth:inset 0 1px 0 rgba(255,255,255,.55),0 18px 40px rgba(0,0,0,.45);
 }
 body {
@@ -52,11 +52,11 @@ body {isolation:isolate;}
 }
 :is(.site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details)::after {
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:radial-gradient(circle 170px at var(--mx) var(--my),rgba(255,255,255,.2),transparent),var(--glass-sheen);
+  background:radial-gradient(circle 170px at var(--mx) var(--my),rgba(255,255,255,.12),transparent),var(--glass-sheen);
 }
 /* The header spans the page: a hairline below it instead of a rim, and more tint for the text under it. */
 .site-header {
-  --glass-tint:rgba(12,18,22,.62);--glass-backdrop:blur(18px) saturate(1.6) brightness(1.05);
+  --glass-tint:rgba(12,18,22,.68);--glass-backdrop:blur(18px) saturate(1.6) brightness(1.05);
   border-radius:0;border-bottom:1px solid rgba(255,255,255,.22);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 30px rgba(0,0,0,.3);
 }
@@ -129,10 +129,11 @@ body {isolation:isolate;}
   .hero-portrait {border-radius:28px 28px 48px 28px;}
   .contact-details {width:100%;min-width:0;}.contact-details>a{max-width:100%;}
 }
-/* Refraction: Chromium only (src/lib/glass.js adds the class), content surfaces only, never on
+/* Refraction: Chromium only (src/lib/glass.js adds the class), single large panels only (on every card it cost 27% of the
+   frame rate across all cards; tools/glass-check.mjs measures it), never on
    phones or when transparency is reduced. */
 @media(min-width:640px) and (prefers-reduced-transparency:no-preference) {
-  .glass-refract :is(.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.article-list article,.education-item,.contact-details) {backdrop-filter:url(#glass-refract) var(--glass-backdrop);}
+  .glass-refract :is(.hero-portrait,.project-overview,.case-study) {backdrop-filter:url(#glass-refract) var(--glass-backdrop);}
 }
 @supports not ((backdrop-filter:blur(1px))) {
   .site-header,.hero-portrait,.project-card,.capability,.query-state,.project-overview,.case-study,.auth-dialog,.article-list article,.education-item,.contact-details {--glass-tint:rgba(30,38,43,.96);}
