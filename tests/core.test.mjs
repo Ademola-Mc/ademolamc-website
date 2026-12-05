@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
 import {GLASS_SURFACES,glintPosition,startGlass} from '../apps/web/src/lib/glass.js';
 import {captureStill} from '../apps/web/src/lib/backgroundStill.js';
+import {frontIndex,ringAngle,shortestTurn,swipeDirection} from '../apps/web/src/lib/carousel.js';
 test('pausing captures a still of the background, or nothing when the browser cannot',async()=>{
  const urls={createObjectURL:blob=>`blob:${blob.type}`};
  const canvas=result=>({toBlob(done,type,quality){if(result instanceof Error)throw result;this.asked=[type,quality];done(result);}});
@@ -127,4 +128,14 @@ test('glass.css leaves backdrop-filter prefixes to the build',()=>{
  // A hand-written -webkit- copy after backdrop-filter makes the minifier (LightningCSS) keep only the prefixed one.
  const css=readFileSync(new URL('../apps/web/src/glass.css',import.meta.url),'utf8');
  assert.doesNotMatch(css,/-webkit-backdrop-filter/);
+});
+test('the skills carousel finds the front panel and turns the short way round',()=>{
+ assert.equal(frontIndex(0,4),0);assert.equal(frontIndex(-1,4),3);assert.equal(frontIndex(5,4),1);
+ assert.equal(ringAngle(1,4),-90);assert.equal(ringAngle(-1,4),90);assert.equal(ringAngle(5,4),-450);
+ assert.equal(shortestTurn(0,3,4),-1);assert.equal(shortestTurn(0,2,4),2);
+ assert.equal(shortestTurn(5,0,4),4);assert.equal(shortestTurn(2,2,4),2);
+});
+test('a swipe turns the skills carousel only when it is long and mostly sideways',()=>{
+ assert.equal(swipeDirection(-60,10),1);assert.equal(swipeDirection(60,-10),-1);
+ assert.equal(swipeDirection(-30,0),0);assert.equal(swipeDirection(-60,80),0);
 });
