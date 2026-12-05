@@ -1,7 +1,8 @@
 # Clear liquid glass: design
 
 Date: 2026-12-04
-Status: approved in brainstorming, ready for an implementation plan
+Status: implemented on branch `glass-redesign`; see "Outcome" at the end for the values the
+measurements settled on, which supersede the starting values below.
 
 ## Goal
 
@@ -170,3 +171,33 @@ In the local preview (built-in browser):
 - Page layouts and markup, apart from the SVG filter added to `index.html`.
 - The shader itself, apart from the overlay opacity.
 - Redeploying to here.now or Hostinger (to be asked after the user has seen the result).
+
+## Outcome
+
+Measured with `tools/glass-check.mjs` (a separate Chrome window, 1440×900 and a 390×844 phone
+emulation) on the home page, `/projects` and a project detail page.
+
+What changed from the starting values, and why:
+
+- **Shine:** `linear-gradient(118deg, rgba(255,255,255,.2), transparent 100px)`. With a
+  percentage stop it reached the first line of text on short, wide panels such as the capability
+  cards and pulled that text below 4.5:1.
+- **Pointer glint behind text:** `rgba(255,255,255,.12)` (was `.2`), 170px across. The rim
+  glint stays at `.95`, 130px across. Both sizes are fixed so the glint looks the same on every panel.
+- **Tint:** `.44` on desktop (start `.38`), `.68` in the header (start `.62`), `.55` on phones.
+- **Refraction:** only on the single large panels, `.hero-portrait`, `.project-overview` and
+  `.case-study`. Across every card it cost 27% of the frame rate. The filter no longer blurs its
+  noise (`feGaussianBlur` removed), which saves work each frame and looks the same.
+- **Build:** `glass.css` must not contain hand-written `-webkit-backdrop-filter`. The minifier
+  treats it and a `var()` `backdrop-filter` as duplicates and keeps only the prefixed one, which
+  Chrome and Firefox ignore. The build adds the prefix itself; a test guards this.
+
+Results:
+
+- **Contrast:** every text line on a glass surface passes, including with the glint behind it.
+  Lowest: 5.00 on desktop (needs 4.5), 5.14 on phones.
+- **Frame rate:** where no refracting panel is in view, refraction costs nothing measurable. With
+  a large refracting panel in view it still costs about 3 ms a frame: 61 against 76 frames per
+  second with the project overview on screen, and 64 against 73 at the top of the home page in one
+  run (66 against 67 in another). It stayed above 60 on the test machine. Runs while the machine
+  was busy elsewhere fell to about 20 frames per second either way and were not used.
