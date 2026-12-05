@@ -8,6 +8,7 @@ import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
 import {GLASS_SURFACES,glintPosition,startGlass} from '../apps/web/src/lib/glass.js';
 import {captureStill} from '../apps/web/src/lib/backgroundStill.js';
 import {frontIndex,ringAngle,shortestTurn,swipeDirection} from '../apps/web/src/lib/carousel.js';
+import {copyText} from '../apps/web/src/lib/clipboard.js';
 test('pausing captures a still of the background, or nothing when the browser cannot',async()=>{
  const urls={createObjectURL:blob=>`blob:${blob.type}`};
  const canvas=result=>({toBlob(done,type,quality){if(result instanceof Error)throw result;this.asked=[type,quality];done(result);}});
@@ -138,4 +139,12 @@ test('the skills carousel finds the front panel and turns the short way round',(
 test('a swipe turns the skills carousel only when it is long and mostly sideways',()=>{
  assert.equal(swipeDirection(-60,10),1);assert.equal(swipeDirection(60,-10),-1);
  assert.equal(swipeDirection(-30,0),0);assert.equal(swipeDirection(-60,80),0);
+});
+test('copyText says whether the clipboard took the text',async()=>{
+ let copied='';
+ assert.equal(await copyText('dev@ademolamc.com',{writeText:async text=>{copied=text;}}),true);
+ assert.equal(copied,'dev@ademolamc.com');
+ assert.equal(await copyText('x',{writeText:async()=>{throw new Error('denied');}}),false);
+ assert.equal(await copyText('x',{writeText:()=>{throw new Error('blocked');}}),false);
+ assert.equal(await copyText('x',null),false);
 });
