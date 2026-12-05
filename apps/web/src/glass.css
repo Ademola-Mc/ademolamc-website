@@ -79,7 +79,9 @@ body {isolation:isolate;}
     var(--glass-rim) border-box;
 }
 .hero-portrait {border-radius:32px 32px 64px 32px;padding:10px;transform:rotate(1.5deg);}
-.hero-portrait>img {border-radius:23px 23px 44px 23px;object-fit:contain;object-position:center bottom;}
+/* The cut-out photo fades into the glass over its lower third rather than stopping at a hard edge. */
+.hero-portrait>img {border-radius:23px 23px 44px 23px;object-fit:contain;object-position:center bottom;
+  -webkit-mask-image:linear-gradient(to bottom,#000 66%,transparent);mask-image:linear-gradient(to bottom,#000 66%,transparent);}
 .portrait-caption {padding:1.3rem .8rem 1rem;}
 .project-card {container-type:inline-size;transition:transform var(--motion-base) var(--ease-out),box-shadow var(--motion-base) var(--ease-out),--mx .25s ease-out,--my .25s ease-out;}
 .project-image {margin:10px 10px 0;border-radius:16px;background:rgba(8,13,16,.3);border:1px solid #ffffff14;}

@@ -286,3 +286,8 @@ test('the phone menu stays rendered and inert while closed, so it can slide rath
  assert.match(nav,/inert=\{open \? undefined : ''\}/,'React 18 needs inert as an empty string');
  assert.ok(stylesheets().some(([,rules])=>rules.some(([selectors,body])=>/\.mobile-nav/.test(selectors)&&/transition:/.test(body))));
 });
+test('the hero photo fades out at the bottom instead of ending in a hard edge',()=>{
+ const body=stylesheets().flatMap(([,rules])=>rules).filter(([selectors])=>selectors.split(',').some(s=>s.trim()==='.hero-portrait>img')).map(([,b])=>b).join(';');
+ assert.match(body,/(?:^|;)\s*mask-image:\s*linear-gradient\(\s*to bottom[^;]*transparent/,'give .hero-portrait>img a mask-image that fades to transparent at the bottom');
+ assert.match(body,/-webkit-mask-image:\s*linear-gradient\(\s*to bottom[^;]*transparent/,'older Safari still needs the -webkit- mask');
+});
