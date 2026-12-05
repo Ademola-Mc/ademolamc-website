@@ -5,6 +5,7 @@ import {safeExternalUrl,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/c
 import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
 import {readFileSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
+import {glintPosition} from '../apps/web/src/lib/glass.js';
 test('cache deduplicates concurrent loads and isolates categories',async()=>{
  const cache=createQueryCache();let count=0;
  const load=async()=>{count++;return ['project'];};
@@ -51,4 +52,11 @@ test('published pages send security headers and allow no inline scripts',()=>{
  const csp=htaccess.match(/Content-Security-Policy "([^"]+)"/)[1];
  assert.match(csp,/script-src 'self';/);assert.match(csp,/object-src 'none'/);assert.match(csp,/frame-ancestors 'self'/);
  assert.doesNotMatch(htaccess,/Header set X-Powered-By/);
+});
+test('the glint position is a clamped percentage of the surface',()=>{
+ const rect={left:100,top:50,width:200,height:100};
+ assert.deepEqual(glintPosition(rect,200,100),{mx:50,my:50});
+ assert.deepEqual(glintPosition(rect,0,500),{mx:0,my:100});
+ assert.deepEqual(glintPosition(rect,133.4,50),{mx:16.7,my:0});
+ assert.deepEqual(glintPosition({left:0,top:0,width:0,height:0},10,10),{mx:0,my:0});
 });
