@@ -91,6 +91,9 @@
 .project-image {aspect-ratio:3/2;overflow:hidden;background:#20232d;display:grid;place-items:center;}
 .project-image img {width:100%;height:100%;object-fit:cover;}
 .project-image.contain img {object-fit:contain;padding:1.25rem;}
+/* Website screenshots are wider than 3:2: a wider frame, anchored at the top left, keeps the logo and headline. */
+.project-image.site {aspect-ratio:16/10;}
+.project-image.site img {object-position:left top;}
 .project-card-content {padding:1.4rem;flex:1;display:flex;flex-direction:column;}
 .project-card h3 {line-height:1.3;margin-bottom:.9rem;}
 .card-description {font-size:.9rem;line-height:1.65;color:var(--quiet);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-bottom:1.4rem;}
