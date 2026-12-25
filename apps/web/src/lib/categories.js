@@ -23,7 +23,7 @@ export const categories = [{
   label: 'Video',
   plural: 'videos',
   table: 'youtube_projects',
-  fields: 'id,title,video_id,thumbnail_url,created_at'
+  fields: 'id,title,description,video_id,thumbnail_url,created_at'
 }, {
   id: 'free-apps',
   label: 'Applications',
