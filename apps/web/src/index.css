@@ -76,6 +76,7 @@
 .hero h1 {font-size:var(--text-display);line-height:1.06;letter-spacing:-.055em;}
 .hero h1 span {color:var(--brand);}
 .hero-name {font-size:1.2rem;margin-top:1.8rem;font-weight:700;}
+.hero-role {font-size:1.05rem;font-weight:500;margin-top:.15rem;}
 .hero-description {max-width:49ch;font-size:1.05rem;color:var(--quiet);margin-top:.75rem;}
 .hero-location {font-size:.82rem;color:var(--quiet);}
 .hero-portrait {background:#1a1d25;border:1px solid var(--line);border-radius:.7rem;overflow:hidden;}

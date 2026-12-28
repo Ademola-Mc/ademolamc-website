@@ -8,7 +8,7 @@ const EMAIL = 'dev@ademolamc.com';
 const [EMAIL_USER, EMAIL_DOMAIN] = EMAIL.split('@');
 
 export default function Contact() {
-  return <section id="contact" className="section-space contact-section"><div className="site-container contact-layout"><div><p className="eyebrow">Start a conversation</p><h2>Let’s put good<br />ideas to work.</h2><p className="muted reading-width">Exploring professional roles in content creation, video editing, and cybersecurity or creative collaboration. Get in touch about technology or security.</p></div>
+  return <section id="contact" className="section-space contact-section"><div className="site-container contact-layout"><div><p className="eyebrow">Start a conversation</p><h2>Let’s put good<br />ideas to work.</h2><p className="muted reading-width">Exploring professional roles in AI applications, automation, content creation, video editing, and cybersecurity. Get in touch about technology or security.</p></div>
     <div className="contact-details">
       <p className="contact-status"><span className="contact-status-dot" aria-hidden="true" />Open to new roles</p>
       <div className="contact-row">
