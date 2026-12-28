@@ -14,6 +14,16 @@ export function summary(text = '', limit = 170) {
   const cut = first.slice(0, limit - 1);
   return cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length).replace(/[\s,;:–—-]+$/, '') + '…';
 }
+// Pictures the site hosts itself come in two widths: `name.webp` and, when that is wider than 720px,
+// `name-720.webp`. Browsers pick the smaller one for cards and phones.
+export const SITE_PICTURES = 'https://ademolamc.com/images/projects/';
+export function pictureSizes(url, width, sizes) {
+  if (!url || !url.startsWith(SITE_PICTURES) || !url.endsWith('.webp') || !(width > 720)) return {};
+  return {
+    srcSet: `${url.replace(/\.webp$/, '-720.webp')} 720w, ${url} ${width}w`,
+    sizes
+  };
+}
 export const isYouTubeId = id => /^[a-zA-Z0-9_-]{11}$/.test(id || '');
 // YouTube serves a still for every video. "mqdefault" is 16:9 with no black bars (for cards);
 // "hqdefault" is larger but letterboxed, which a 16:9 frame crops away (for the player).

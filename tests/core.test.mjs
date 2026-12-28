@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createQueryCache} from '../apps/web/src/lib/queryCache.js';
-import {safeExternalUrl,summary,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/content.js';
+import {pictureSizes,safeExternalUrl,SITE_PICTURES,summary,textBlocks,youtubeThumbnail} from '../apps/web/src/lib/content.js';
 import {toSitemapXml} from '../apps/web/plugins/vite-plugin-sitemap.js';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {parseAuthReturn} from '../apps/web/src/lib/authReturn.js';
@@ -13,6 +13,7 @@ import {copyText} from '../apps/web/src/lib/clipboard.js';
 import {HOME_DESCRIPTION,HOME_TITLE,SHARE_IMAGE} from '../apps/web/src/lib/site.js';
 import {navCurrent} from '../apps/web/src/lib/nav.js';
 import {categories,workMeta} from '../apps/web/src/lib/categories.js';
+import {pictureRatio,placeCards,ROW_UNIT} from '../apps/web/src/lib/masonry.js';
 test('pausing captures a still of the background, or nothing when the browser cannot',async()=>{
  const urls={createObjectURL:blob=>`blob:${blob.type}`};
  const canvas=result=>({toBlob(done,type,quality){if(result instanceof Error)throw result;this.asked=[type,quality];done(result);}});
@@ -332,4 +333,34 @@ test('a page description is the first paragraph, never cut mid-word',()=>{
   assert.equal(summary(''),'');
   const long=summary('word '.repeat(60));
   assert.ok(long.length<=170&&long.endsWith('word…'),long);
+});
+test('Work cards pack into columns without overlapping, in the order they are listed',()=>{
+ const heights=[300,620,600,280,455,300,120],gap=24;
+ for(const columns of [1,2,3]){
+  const places=placeCards(heights,columns,gap),ends={};
+  places.forEach(({column,row,span},i)=>{
+   assert.ok(column>=1&&column<=columns);assert.equal(row,(ends[column]||0)+1);
+   assert.ok(span*ROW_UNIT>=heights[i]+gap&&span*ROW_UNIT<heights[i]+gap+ROW_UNIT);
+   ends[column]=row+span-1;
+   if(i)assert.ok(row>=places[i-1].row-2,'a later card never sits above an earlier one');
+  });
+ }
+ assert.deepEqual(placeCards([100,100,100],3,24).map(p=>p.column),[1,2,3]);
+ assert.deepEqual(placeCards([],3,24),[]);
+});
+test('a card takes the shape of its picture, within limits',()=>{
+ assert.equal(pictureRatio(1080,1920),9/16);assert.equal(pictureRatio(1000,1000),1);
+ assert.equal(pictureRatio(100,1000),9/16);assert.equal(pictureRatio(9000,100),2.5);
+ for(const size of [[null,null],[undefined,undefined],[0,0],[100,0]])assert.equal(pictureRatio(...size),3/2);
+});
+test('pictures the site hosts offer a small copy, and every copy exists',()=>{
+ const url=SITE_PICTURES+'kinetic.webp';
+ assert.deepEqual(pictureSizes(url,1600,'90vw'),{srcSet:`${SITE_PICTURES}kinetic-720.webp 720w, ${url} 1600w`,sizes:'90vw'});
+ for(const args of [[url,720],[url,null],['https://example.com/a.webp',1600],[SITE_PICTURES+'a.png',1600],[null,1600]])assert.deepEqual(pictureSizes(...args),{});
+ const folder=new URL('../apps/web/public/images/projects/',import.meta.url),files=readdirSync(folder);
+ for(const file of files.filter(name=>!name.endsWith('-720.webp'))){
+  const bytes=readFileSync(new URL(file,folder)),kind=bytes.toString('latin1',12,16);
+  const width=kind==='VP8X'?bytes.readUIntLE(24,3)+1:kind==='VP8L'?(bytes.readUInt16LE(21)&0x3fff)+1:bytes.readUInt16LE(26)&0x3fff;
+  if(width>720)assert.ok(files.includes(file.replace('.webp','-720.webp')),file+' needs a 720px copy');
+ }
 });
